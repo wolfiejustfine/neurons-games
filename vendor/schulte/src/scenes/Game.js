@@ -335,6 +335,7 @@ export default class Game extends Phaser.Scene {
       rec = { isRecord: false, prevBest: null, firstClear: false };
     } else {
       rec = save.complete(this.level, { time, errors: this.errors, stars });
+      if (rec.firstClear && this.level === 1) this.game.events.emit('journey-spark');
     }
     this.time.delayedCall(550, () => this.showResult({ time, stars, errors: this.errors, streak, ...rec }));
   }

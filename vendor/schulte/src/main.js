@@ -20,6 +20,17 @@ const game = new Phaser.Game({
   scene: [Boot, Menu, Levels, Game, Parents],
 });
 
+const back = document.getElementById('collection-home');
+if (back && new URLSearchParams(location.search).get('from') === 'map') {
+  back.href = '../?mode=solo';
+  back.textContent = '‹ На карту';
+  back.setAttribute('aria-live', 'polite');
+  game.events.once('journey-spark', () => {
+    back.textContent = '‹ На карту · Искра получена!';
+    back.classList.add('spark-earned');
+  });
+}
+
 if (import.meta.env.DEV) {
   // Dev helper: advance the game by fixed frames so it can be tested in a background tab.
   window.__game = game;

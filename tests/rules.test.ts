@@ -1,3 +1,4 @@
+import { CHAPTERS,QUEST_STORY,journey,OPENING,ENDING,FINALE } from '../src/journey.ts';
 import { passwordLesson } from '../src/password.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -311,4 +312,44 @@ test('cipher pairs fit the key and wire layouts change on every level',()=>{
       for(const end of [0,-1])assert.equal(new Set(rows.map(row=>row.at(end))).size,rows.length);
     }
   }
+});
+
+test('the map covers all games once, lights each beacon and ignores extra levels',()=>{
+  const ids=CHAPTERS.flatMap(island=>island.games);
+  assert.deepEqual([...ids].sort(),GAMES.map(game=>game.id).sort());
+  assert.equal(CHAPTERS.length,5);
+  const completed=new Set<string>();
+  const progress=()=>journey(id=>completed.has(id)?8:0);
+  assert.equal(progress().sparks,0);
+  for(const [index,island] of CHAPTERS.entries()){
+    assert.equal(island.progress.length,island.games.length-1);
+    for(const id of island.games){
+      const state=progress();
+      assert.equal(state.active,index);
+      assert.equal(state.islands[index].next,id);
+      assert.equal(state.lights,index);
+      assert.equal(state.done,false);
+      completed.add(id);
+      assert.equal(progress().sparks,completed.size);
+    }
+  }
+  assert.equal(progress().active,-1);
+  assert.equal(progress().lights,5);
+  assert.equal(progress().done,true);
+});
+
+test('partial saves from free play preserve distant sparks and the next missing mission',()=>{
+  const state=journey(id=>['schulte','riddle-wheel','math-coloring','maze-sort'].includes(id)?1:0);
+  assert.equal(state.active,0);
+  assert.equal(state.islands[0].next,'rearrangement');
+  assert.equal(state.lights,1);
+  assert.equal(state.sparks,4);
+  assert.deepEqual(state.islands[4].earned,['schulte']);
+});
+
+test('map scenes have offline artwork and narration text',()=>{
+  const lines=JSON.parse(readFileSync(new URL('../assets/voice/script.json',import.meta.url),'utf8')).lines;
+  const spoken=new Set(lines.map((line:{text:string})=>line.text));
+  for(const text of [OPENING,ENDING,FINALE,...Object.values(QUEST_STORY),...CHAPTERS.flatMap(c=>[c.line,...c.progress])])assert.ok(spoken.has(text));
+  for(const id of [...CHAPTERS.map(c=>c.id),'light'])assert.ok(existsSync(new URL('../public/art/quest-'+id+'.webp',import.meta.url)));
 });

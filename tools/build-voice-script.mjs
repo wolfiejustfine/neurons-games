@@ -4,6 +4,7 @@ import {mkdirSync,readFileSync,readdirSync,writeFileSync,existsSync} from 'node:
 import {createHash} from 'node:crypto';
 const server=await createServer({configFile:false,cacheDir:'node_modules/.vite-voice-script',appType:'custom',server:{middlewareMode:true}});
 try{
+  const {CHAPTERS,QUEST_STORY,OPENING,ENDING,FINALE,SPARK_RULE,LIT_LINE,lockedLine}=await server.ssrLoadModule('/src/journey.ts');
   const {GAMES,gameById}=await server.ssrLoadModule('/src/catalog.ts');
   const {guideForLevel,FIRST_PICTURES,PICTURE_WORDS,pictureHint}=await server.ssrLoadModule('/src/learning.ts');
   const {RIDDLES,paintLesson}=await server.ssrLoadModule('/src/expansion.ts');
@@ -18,6 +19,16 @@ try{
   function addFeedback(id,title,text){
     const hash=createHash('sha256').update(text).digest('hex').slice(0,10);
     add('help-'+id+'-'+hash,'Подсказка',title,text,2);
+  }
+  for(const [id,line] of Object.entries({opening:OPENING,ending:ENDING,finale:FINALE,rule:SPARK_RULE,lit:LIT_LINE,...QUEST_STORY})){
+    add('map-'+id,'Огни Мозгополиса','Карта',line,1);
+  }
+  for(const chapter of CHAPTERS){
+    const id='island-'+chapter.id;
+    add(id,'Остров',chapter.name,chapter.line,1);
+    add(id+'-guide','Остров',chapter.name,chapter.line+' '+SPARK_RULE,1);
+    add(id+'-locked','Остров',chapter.name,lockedLine(chapter.name),2);
+    chapter.progress.forEach((text,i)=>add(id+'-spark-'+(i+1),'Искра',chapter.name,text,1));
   }
   for(const entry of GAMES){
     const game=entry.standalone?gameById(entry.id,'together'):entry;

@@ -1,4 +1,7 @@
 import './style.css';
+import './map.css';
+import { journey,QUEST_STORY } from './journey';
+import { renderMap } from './journey-view';
 import { GAMES, GAME_GROUPS, gameById, HERO_NAMES, type AgeMode, type GameInfo, type SceneGameInfo } from './catalog';
 import { ageMode, selectMode, save, persist, complete, nextLevel, finishedCount, isLevelUnlocked } from './save';
 import { tone, say, silence, narrate } from './audio';
@@ -32,20 +35,24 @@ const svg=(name:string)=>{
 };
 app.innerHTML=[
   '<main id="home" class="home">',
-  '<header class="site-header"><a class="brand" href="#" aria-label="Нейроны — главная"><span class="brand-mark">н</span><span>нейроны<small>ИГРЫ МОЗГОПОЛИСА</small></span></a><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header>',
+  '<section class="atlas" id="map" aria-labelledby="map-title"><div class="sky-clouds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
+  '<header class="sky-bar"><button id="all-games"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="3"/><rect x="13" y="2" width="9" height="9" rx="3"/><rect x="2" y="13" width="9" height="9" rx="3"/><rect x="13" y="13" width="9" height="9" rx="3"/></svg>Все игры</button>',
   '<div class="age-switch" role="group" aria-label="Возраст и формат игры"><button data-mode="together"><strong>4–5 лет</strong><span>Со взрослым</span></button><button data-mode="solo"><strong>6–8 лет</strong><span>Самостоятельно</span></button></div>',
-  '<section class="welcome"><div class="welcome-copy"><span class="eyebrow">МИР МАЛЕНЬКИХ ОТКРЫТИЙ</span><h1>Навстречу<br>открытиям!</h1><p>Помоги героям Мозгополиса.<br>Наблюдай, пробуй и находи решения.</p><button id="continue" class="primary">Начать приключение '+svg('arrow')+'</button></div><img class="welcome-hero" src="'+base+'art/Vinch.webp" alt="Винч рад встрече" fetchpriority="high"><img class="hero-cloud" src="'+base+'art/cloud.webp" alt=""><span class="floating-spark one">✦</span><span class="floating-spark two">✧</span></section>',
+  '<button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header>',
+  '<div class="journey" id="journey"></div></section><div class="catalog-wrap">',
+  '<button id="to-map" class="secondary">'+svg('back')+'Карта Мозгополиса</button>',
   '<section class="adventures"><div class="section-heading"><div><span class="eyebrow">ТВОИ ПРИКЛЮЧЕНИЯ</span><h2>Что откроем сегодня?</h2></div><span id="collection-progress" class="collection-progress"></span></div><nav class="category-nav" aria-label="Направления развития">'+GAME_GROUPS.map(g=>'<a href="#group-'+g.id+'" data-category="'+g.id+'">'+g.title+'</a>').join('')+'</nav><div id="game-grid" class="catalog-groups"></div></section>',
   '<section class="world-note"><img loading="lazy" src="'+base+'art/world.webp" alt="Парящие острова Мозгополиса"><div><span class="eyebrow">ДОБРО ПОЖАЛОВАТЬ ДОМОЙ</span><h2>Здесь живёт любопытство</h2><p>На каждом острове тебя ждёт новое открытие.</p></div></section>',
   '<footer class="site-footer"><span>Нейроны · Учимся играя</span><button id="about-open" class="text-button">Для родителей</button></footer>',
-  '</main>',
-  '<main id="play" class="play hidden"><header class="play-header"><button id="back-home" class="icon-button" aria-label="К выбору игр">'+svg('back')+'</button><div class="play-heading"><span id="hero-name" class="eyebrow"></span><h1 id="play-title"></h1></div><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header><div class="round-heading"><button id="round-count" class="round-select" aria-label="Выбрать уровень"></button><div id="round-dots"></div><button id="read-aloud" class="read-aloud" aria-label="Послушать подсказку или текущее задание">'+svg('sound')+'<span>Послушать</span></button></div><p id="stage-caption" class="stage-caption"></p><p id="instruction" class="instruction"></p><div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">'+svg('help')+'Как играть</button><button id="hint" class="tool-button">'+svg('bulb')+'Подсказка</button><button id="restart" class="tool-button">'+svg('reset')+'Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="next-round" class="primary">Дальше</button></div></main>',
+  '</div></main>',
+  '<main id="play" class="play hidden"><header class="play-header"><button id="back-home" class="icon-button" aria-label="К выбору игр">'+svg('back')+'</button><div class="play-heading"><span id="hero-name" class="eyebrow"></span><h1 id="play-title"></h1></div><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header><div class="round-heading"><button id="round-count" class="round-select" aria-label="Выбрать уровень"></button><div id="round-dots"></div><button id="read-aloud" class="read-aloud" aria-label="Послушать подсказку или текущее задание">'+svg('sound')+'<span>Послушать</span></button></div><p id="stage-caption" class="stage-caption"></p><p id="instruction" class="instruction"></p><div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">'+svg('help')+'Как играть</button><button id="hint" class="tool-button">'+svg('bulb')+'Подсказка</button><button id="restart" class="tool-button">'+svg('reset')+'Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="map-reward" class="hidden"></button><button id="next-round" class="primary">Дальше</button></div></main>',
   '<div id="rotate-notice" class="rotate-notice"><div><span class="rotate-symbol">↻</span><h2>Поверни экран</h2><p>Приключения удобнее проходить вертикально.<br>Мы подождём тебя здесь.</p><button id="rotate-home" class="secondary">К приключениям</button></div></div>',
   '<div id="modal" class="modal hidden"><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"></section></div>',
   '<div id="update-notice" class="update-notice hidden">Готово обновление игр.<button id="update-button">Обновить</button></div>'
 ].join('');
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 let engine:Engine|undefined, enginePromise:Promise<Engine>|undefined, current:SceneGameInfo|undefined, level=0, runToken=0, won=false, modalClose:(()=>void)|undefined;
+let fromMap=false;
 let focusBeforeModal:HTMLElement|null=null;
 let modalCleanup:(()=>void)|undefined;
 
@@ -69,12 +76,17 @@ function home(){
     return '<button class="game-card" data-game="'+g.id+'" style="--accent:'+g.accent+';--delay:'+(i*30)+'ms"><div class="card-art"><img src="'+base+'props/'+g.icon+'.svg" alt="" loading="lazy"><span class="card-number">'+String(i+1).padStart(2,'0')+'</span></div><div class="card-copy"><span class="card-skill">'+g.skill+'</span><h3>'+g.title+'</h3><p>'+g.short+'</p><div class="card-bottom"><span>'+(count?count+' из '+g.levels+' пройдено':(g.levels+' уровней'))+'</span>'+svg(count===g.levels?'star':'arrow')+'</div></div></button>';
   };
   el('game-grid').innerHTML=GAME_GROUPS.map(group=>'<section class="game-group" id="group-'+group.id+'" aria-labelledby="group-title-'+group.id+'"><header class="group-heading"><h3 id="group-title-'+group.id+'">'+group.title+'</h3><p>'+group.description+'</p></header><div class="game-grid">'+group.games.map(id=>card(catalogGame(id)!)).join('')+'</div></section>').join('');
-  el('continue').innerHTML=(GAMES.some((g)=>finishedCount(g.id))?'Продолжить открытия':'Начать приключение')+svg('arrow');
+  fromMap=false;
+  renderMap(el('journey'),journey(finishedCount),ageMode,{
+    svg,show:showModal,hide:hideModal,chime:tone,
+    read:text=>{enableSound();return say(text);},
+    play:id=>{hideModal();fromMap=true;intro(catalogGame(id)!);}
+  });
 }
 function showModal(html:string,onClose:()=>void,kind='default'){
   modalCleanup?.();modalCleanup=undefined;silence();
   engine?.setInputEnabled(false);
-  focusBeforeModal=document.activeElement as HTMLElement;
+  if(el('modal').classList.contains('hidden'))focusBeforeModal=document.activeElement as HTMLElement;
   el('dialog').innerHTML=html;el('dialog').dataset.kind=kind;el('modal').classList.remove('hidden');modalClose=onClose;
   (el('dialog').querySelector<HTMLElement>('.primary')??el('dialog')).focus({preventScroll:true});
   el('dialog').scrollTop=0;
@@ -146,12 +158,16 @@ function bindGuideRead(info:SceneGameInfo,n:number){
   };
 }
 function intro(info:GameInfo){
-  if(info.standalone){silence();location.href=base+info.standalone;return;}
+  if(info.standalone&&!fromMap){silence();location.href=base+info.standalone;return;}
+  const story=fromMap?QUEST_STORY[info.id]:info.story;
   const n=nextLevel(info.id);
-  showModal('<button class="dialog-close icon-button" id="intro-close" aria-label="Вернуться к выбору игр">'+svg('close')+'</button><span class="intro-step">История <span aria-hidden="true">● ○</span></span><h2 id="dialog-title">'+info.title+'</h2><div class="intro-content"><div class="story-hero"><img src="'+base+'art/'+info.hero+'.webp" alt="'+HERO_NAMES[info.hero]+'"><span>'+HERO_NAMES[info.hero]+'</span></div><blockquote class="story-bubble" id="story-text">'+info.story+'</blockquote></div><div class="intro-actions"><button id="story-read" class="guide-read">'+svg('sound')+'Послушать историю</button><button id="story-next" class="primary">Далее '+svg('arrow')+'</button></div>',hideModal,'story');
+  showModal('<button class="dialog-close icon-button" id="intro-close" aria-label="Вернуться к выбору игр">'+svg('close')+'</button><span class="intro-step">История <span aria-hidden="true">● ○</span></span><h2 id="dialog-title">'+info.title+'</h2><div class="intro-content"><div class="story-hero"><img src="'+base+'art/'+info.hero+'.webp" alt="'+HERO_NAMES[info.hero]+'"><span>'+HERO_NAMES[info.hero]+'</span></div><blockquote class="story-bubble" id="story-text">'+story+'</blockquote></div><div class="intro-actions"><button id="story-read" class="guide-read">'+svg('sound')+'Послушать историю</button><button id="story-next" class="primary">Далее '+svg('arrow')+'</button></div>',hideModal,'story');
   el('intro-close').onclick=hideModal;
-  el('story-read').onclick=()=>{enableSound();if(!say(info.story))el('story-read').textContent='История написана в окошке выше';};
-  el('story-next').onclick=()=>introGuide(info,n);
+  el('story-read').onclick=()=>{enableSound();if(!say(story))el('story-read').textContent='История написана в окошке выше';};
+  el('story-next').onclick=()=>{
+    if(info.standalone){silence();location.href=base+info.standalone+'?from=map';return;}
+    introGuide(info,n);
+  };
 }
 function introGuide(info:SceneGameInfo,n:number){
   const allowed=isLevelUnlocked(info.id,n)?n:nextLevel(info.id);
@@ -174,12 +190,14 @@ async function ensureEngine(){
 async function start(info:GameInfo,n:number){
   if(info.standalone){silence();location.href=base+info.standalone;return;}
   if(!isLevelUnlocked(info.id,n))n=nextLevel(info.id);
+  const firstSpark=finishedCount(info.id)===0;
   current=info;level=n;won=false;const token=++runToken;
   silence();hideModal();
   el('completion').classList.add('hidden');el('play-tools').classList.remove('hidden');
   el('home').classList.add('hidden');el('play').classList.remove('hidden');
   el('play').style.setProperty('--accent',info.accent);
   el('hero-name').textContent='В ГОСТЯХ У '+({Vinch:'ВИНЧА',Newt:'НЬЮТА',Jays:'ДЖЕЙС',Aris:'АРИСА',Ren:'РЭНА'}[info.hero]);
+  el('back-home').setAttribute('aria-label',fromMap?'На карту':'К выбору игр');
   el('play-title').textContent=info.title;
   el('round-count').textContent='Уровень '+(n+1)+' из '+info.levels;
   el('stage-caption').textContent=ageMode==='together'?'Играем вместе':GUIDES[info.id].stages[n];
@@ -204,7 +222,7 @@ async function start(info:GameInfo,n:number){
         if(token!==runToken||won)return;
         won=true;complete(info.id,n);silence();tone('win');
         el('feedback').textContent=message??'Получилось! Можно рассмотреть решение и идти дальше.';el('feedback').dataset.kind='good';
-        result(info,n);
+        result(info,n,firstSpark);
       },
     });
   }catch(error){
@@ -213,18 +231,29 @@ async function start(info:GameInfo,n:number){
     console.error(error);enginePromise=undefined;
   }
 }
-function result(info:SceneGameInfo,n:number){
+function result(info:SceneGameInfo,n:number,firstSpark:boolean){
   const last=n+1>=info.levels;
   const dot=el('round-dots').children[n];
   dot.className='done earned';
   el('stage-caption').textContent=finishedCount(info.id)===info.levels?'Все уровни пройдены!':'Уровень '+(n+1)+' пройден!';
   el('play-tools').classList.add('hidden');el('completion').classList.remove('hidden');
+  const reward=el('map-reward');
+  reward.classList.toggle('hidden',last||!firstSpark);
+  el('completion').classList.toggle('has-spark',firstSpark&&!last);
+  if(firstSpark){
+    const state=journey(finishedCount);
+    const island=state.islands.find(item=>item.games.includes(info.id))!;
+    el('stage-caption').textContent=state.done?'Все маяки горят!':island.lit?'Маяк зажжён!':island.name+' · искра '+island.earned.length+' из '+island.games.length;
+    reward.innerHTML='<img src="'+base+'art/star.webp" alt="">На карту';
+    reward.onclick=()=>{fromMap=true;location.hash='';};
+  }
   el('next-round').innerHTML=(last?'К приключениям':'Дальше')+svg('arrow');
   el('next-round').onclick=()=>{if(last)location.hash='';else void start(info,n+1);};
   el('replay-round').onclick=()=>void start(info,n);
 }
-el('game-grid').onclick=(event)=>{const button=(event.target as HTMLElement).closest<HTMLElement>('[data-game]');if(button){tone();intro(catalogGame(button.dataset.game!)!);}};
-el('continue').onclick=()=>intro(GAMES.map(g=>catalogGame(g.id)!).find(g=>finishedCount(g.id)<g.levels)??GAMES[0]);
+el('game-grid').onclick=(event)=>{const button=(event.target as HTMLElement).closest<HTMLElement>('[data-game]');if(button){tone();fromMap=false;intro(catalogGame(button.dataset.game!)!);}};
+el('all-games').onclick=()=>{silence();el('to-map').scrollIntoView({block:'start'});el('to-map').focus({preventScroll:true});};
+el('to-map').onclick=()=>{window.scrollTo(0,0);el('all-games').focus({preventScroll:true});};
 document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach(button=>button.onclick=()=>{
   const mode=button.dataset.mode as AgeMode;
   selectMode(mode);
@@ -270,7 +299,7 @@ el('round-count').onclick=()=>{
 };
 document.querySelectorAll<HTMLButtonElement>('.sound-toggle').forEach((button)=>button.onclick=()=>{save.sound=!save.sound;persist();updateSound();if(save.sound)tone();else silence();});
 el('about-open').onclick=()=>{
-  showModal('<span class="eyebrow">ДЛЯ РОДИТЕЛЕЙ</span><h2 id="dialog-title">Открытия в своём темпе</h2><p>В коллекции '+GAMES.length+' игр. Идеи предложила психолог Анастасия Левшина. Возрастные варианты и подборку слов подготовила команда игр. Часть заданий предполагает знакомство с буквами, часами или счётом — ориентируйтесь на интерес и умения ребёнка.</p><p>В режиме 4–5 лет взрослый читает и показывает пример, ребёнок отвечает касанием. В режиме 6–8 лет ребёнок проходит задания самостоятельно. У каждого режима свой прогресс. Следующее задание открывается после успешного завершения текущего. Готовые задания можно повторять, пользоваться подсказками и пробовать снова.</p><p>Прогресс сохраняется только в этом браузере на этом устройстве. Регистрации и рекламы нет. Чтение вслух использует готовые записи или доступный голос устройства. Для первого открытия игры требуется интернет; посещённые игры могут работать без сети после сохранения браузером.</p><button id="about-close" class="primary">Понятно</button>',hideModal);
+  showModal('<span class="eyebrow">ДЛЯ РОДИТЕЛЕЙ</span><h2 id="dialog-title">Открытия в своём темпе</h2><p>В коллекции '+GAMES.length+' игр. На карте одна победа в каждой игре даёт искру. Соберите все искры острова, чтобы зажечь маяк и открыть путь дальше. В разделе «Все игры» можно выбрать любую игру. Победы там тоже засчитываются. Идеи предложила психолог Анастасия Левшина. Возрастные варианты и подборку слов подготовила команда игр. Часть заданий предполагает знакомство с буквами, часами или счётом — ориентируйтесь на интерес и умения ребёнка.</p><p>В режиме 4–5 лет взрослый читает и показывает пример, ребёнок отвечает касанием. В режиме 6–8 лет ребёнок проходит задания самостоятельно. У каждого режима свой прогресс. Следующее задание открывается после успешного завершения текущего. Готовые задания можно повторять, пользоваться подсказками и пробовать снова.</p><p>Прогресс сохраняется только в этом браузере на этом устройстве. Регистрации и рекламы нет. Чтение вслух использует готовые записи или доступный голос устройства. Для первого открытия игры требуется интернет; посещённые игры могут работать без сети после сохранения браузером.</p><button id="about-close" class="primary">Понятно</button>',hideModal);
   el('about-close').onclick=hideModal;
 };
 document.addEventListener('keydown',(event)=>{
@@ -284,7 +313,14 @@ document.addEventListener('keydown',(event)=>{
   }
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();});
-window.addEventListener('hashchange',()=>{modeFromUrl();const info=catalogGame(location.hash.slice(1));if(info)intro(info);else home();});
+window.addEventListener('hashchange',()=>{modeFromUrl();const info=catalogGame(location.hash.slice(1));if(info){fromMap=false;intro(info);}else{
+  const cardId=fromMap?undefined:current?.id;
+  home();
+  if(cardId){
+    const card=document.querySelector<HTMLButtonElement>('[data-game="'+cardId+'"]');
+    card?.scrollIntoView({block:'center'});card?.focus({preventScroll:true});
+  }else window.scrollTo(0,0);
+}});
 window.addEventListener('pageshow',event=>{if(event.persisted&&!current){modeFromUrl();home();}});
 updateSound();home();
 const initial=catalogGame(location.hash.slice(1));if(initial)intro(initial);

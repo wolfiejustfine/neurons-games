@@ -12,6 +12,565 @@
   ],
   "lines": [
     {
+      "id": "map-opening",
+      "filename": "map-opening.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Ветер погасил пять маяков! Зажжём их, чтобы друзья нашли дорогу на праздник.",
+      "sha256": "861c31647ad4fa207c304c0553a5c4e9e543a9b5ea14000bc4dcb2ffda0075b2",
+      "uses": [
+        "map-opening"
+      ]
+    },
+    {
+      "id": "map-ending",
+      "filename": "map-ending.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Все пять маяков горят! Смотри, как светятся мосты. Теперь друзья снова могут ходить друг к другу в гости!",
+      "sha256": "112914f465b2e4f049cac91467d0befff8dde46a95db50f93febcf97792d447d",
+      "uses": [
+        "map-ending"
+      ]
+    },
+    {
+      "id": "map-finale",
+      "filename": "map-finale.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Искры взлетели над городом и зажгли звезду на Дереве света. Спасибо тебе! Праздник начинается!",
+      "sha256": "2ca19811384a2785c50f0921b460b2098559b51135a7bc5642c722cab61652a4",
+      "uses": [
+        "map-finale"
+      ]
+    },
+    {
+      "id": "map-rule",
+      "filename": "map-rule.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "998fe9ad35e23b347c7a0569b61da5c9697b86559adc70864d2bcc0d6d62a995",
+      "uses": [
+        "map-rule"
+      ]
+    },
+    {
+      "id": "map-lit",
+      "filename": "map-lit.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Этот маяк уже горит! Можно сыграть ещё раз.",
+      "sha256": "86018bec962a910e29e4fcfbd8fa24b32dd43b42a0e5c91b2e429364fe4c35f3",
+      "uses": [
+        "map-lit"
+      ]
+    },
+    {
+      "id": "map-rearrangement",
+      "filename": "map-rearrangement.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Ветер раскидал инструменты Ариса. Запомни, где они лежат, и верни их на полки. Так мы найдём искру!",
+      "sha256": "63368da1a245ed383647f8e5923f9edaa39b8c51833d0a961d6e9eadb0cfc3d9",
+      "uses": [
+        "map-rearrangement"
+      ]
+    },
+    {
+      "id": "map-maze-sort",
+      "filename": "map-maze-sort.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Винты и гвозди рассыпались по дорожкам. Собери их для Ариса, чтобы он починил лестницу маяка.",
+      "sha256": "1d5682f6fe75522be7c51f0a3c377514a748997dbfeafb1b9a7a93c2b208afff",
+      "uses": [
+        "map-maze-sort"
+      ]
+    },
+    {
+      "id": "map-proofreading",
+      "filename": "map-proofreading.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "К маяку ведут дорожные знаки. Кто-то перепутал буквы! Помоги Арису проверить надписи.",
+      "sha256": "a0be84beb09b6d88e4b546327055c976fd93d0c25e0e299d6fb9f70a30f7c0b4",
+      "uses": [
+        "map-proofreading"
+      ]
+    },
+    {
+      "id": "map-shadows",
+      "filename": "map-shadows.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "В лаборатории темно. Ньют видит только тени. Узнай предметы, чтобы найти детали генератора!",
+      "sha256": "4c3070f8e295acf4d2771d76c75c6ba63e141bc1e880c048ac01440d54469544",
+      "uses": [
+        "map-shadows"
+      ]
+    },
+    {
+      "id": "map-tangles",
+      "filename": "map-tangles.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Генератор на месте, но провода запутались. Помоги Ньюту провести ток к маяку!",
+      "sha256": "3eb4b894218927fedfe085f39fe6516af34fe1e1457016e0d5298eb8e367616c",
+      "uses": [
+        "map-tangles"
+      ]
+    },
+    {
+      "id": "map-color-sort",
+      "filename": "map-color-sort.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Маяку нужен цветной свет. Разлей жидкости по цветам, и Ньют заправит фонарь!",
+      "sha256": "280d34d4493b023e102697c1ace611483412a97fe67659ceabbc729816904576",
+      "uses": [
+        "map-color-sort"
+      ]
+    },
+    {
+      "id": "map-anagrams",
+      "filename": "map-anagrams.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Ветер сдул буквы со страниц. Помоги Джейс собрать слово по картинке!",
+      "sha256": "c329bcbeca10c57376e0f84e887dc762c0fbcd52174f3b11a07982abd6f99088",
+      "uses": [
+        "map-anagrams"
+      ]
+    },
+    {
+      "id": "map-ciphers",
+      "filename": "map-ciphers.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "На полке спрятана записка со значками. Разгадай шифр Джейс, чтобы узнать дорогу к маяку!",
+      "sha256": "bba881f3eb3e4a99b6c60e84e0dec3f95a8d323b0b14faf213437370a7cab952",
+      "uses": [
+        "map-ciphers"
+      ]
+    },
+    {
+      "id": "map-maze-codes",
+      "filename": "map-maze-codes.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Вот и лабиринт! Помоги Джейс дойти до домика, и по пути откроется пароль от маяка.",
+      "sha256": "eb77cf0f885372777b547bd78237bde3ffa28c7d1cbae64b652680c41c8b0c51",
+      "uses": [
+        "map-maze-codes"
+      ]
+    },
+    {
+      "id": "map-math-coloring",
+      "filename": "map-math-coloring.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Ньют привёз на праздник свои изобретения. Помоги их раскрасить, чтобы маяк засиял разными цветами!",
+      "sha256": "f0107d5dc37979a05ef3e3fd924daa79a613bc550b202c38e76c51a1ed5f8ce5",
+      "uses": [
+        "map-math-coloring"
+      ]
+    },
+    {
+      "id": "map-riddle-wheel",
+      "filename": "map-riddle-wheel.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Рэн спрятал искру в колесе загадок. Раскрути колесо и найди отгадки!",
+      "sha256": "533bcc67666e271653ba62ec17f23c97a1726a817286e4659b3a7a3e019a576f",
+      "uses": [
+        "map-riddle-wheel"
+      ]
+    },
+    {
+      "id": "map-hidden-objects",
+      "filename": "map-hidden-objects.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Друзья спешили на праздник и забыли вещи у Ньюта. Найди их, пока гости не ушли далеко!",
+      "sha256": "af194e5c23506b3e05b08b4343e8e27ef7186dae984316c21a558e30260e81c3",
+      "uses": [
+        "map-hidden-objects"
+      ]
+    },
+    {
+      "id": "map-alarms",
+      "filename": "map-alarms.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Надо встретиться у Дерева света вовремя. Помоги Винчу раздать друзьям будильники!",
+      "sha256": "cfcd21e21988ceeca0955413a29a8e5143bc9de6ed85d5b189766dc563c4aaf4",
+      "uses": [
+        "map-alarms"
+      ]
+    },
+    {
+      "id": "map-schulte",
+      "filename": "map-schulte.mp3",
+      "priority": 1,
+      "kind": "Огни Мозгополиса",
+      "game": "Карта",
+      "voice": "narrator-ru",
+      "text": "Винч нашёл пульт главного маяка! Пройди один уровень, чтобы добыть искру для звезды.",
+      "sha256": "0308ca35cb915913a0e81e6448526ac4f6e5793b0752fe90ce1606c740dad40e",
+      "uses": [
+        "map-schulte"
+      ]
+    },
+    {
+      "id": "island-craft",
+      "filename": "island-craft.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Мастерская",
+      "voice": "narrator-ru",
+      "text": "Арис чинит первый маяк. Найдём инструменты и покажем друзьям дорогу!",
+      "sha256": "c7582c5e75e8fac6277c356f55ec0f42277ee411f9d2a0f93e0d26be33254831",
+      "uses": [
+        "island-craft"
+      ]
+    },
+    {
+      "id": "island-craft-guide",
+      "filename": "island-craft-guide.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Мастерская",
+      "voice": "narrator-ru",
+      "text": "Арис чинит первый маяк. Найдём инструменты и покажем друзьям дорогу! Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "b54cf50a1865036a4c212f8be3629f334e81d3e53c5140f4374e1ca4bd083544",
+      "uses": [
+        "island-craft-guide"
+      ]
+    },
+    {
+      "id": "island-craft-locked",
+      "filename": "island-craft-locked.mp3",
+      "priority": 2,
+      "kind": "Остров",
+      "game": "Мастерская",
+      "voice": "narrator-ru",
+      "text": "Сначала зажги маяк на острове «Мастерская». Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "f0131a2833e4bc6a8a8845d16fc8576e7014bf0b07e388ddedce64653d229e5a",
+      "uses": [
+        "island-craft-locked"
+      ]
+    },
+    {
+      "id": "island-craft-spark-1",
+      "filename": "island-craft-spark-1.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Мастерская",
+      "voice": "narrator-ru",
+      "text": "Первая искра светится! Ещё две, и маяк мастерской заработает.",
+      "sha256": "b4cb0704fa78e28cb49e2d2a1729e63f6faa77fdf74e28b62068e2121d4c17a8",
+      "uses": [
+        "island-craft-spark-1"
+      ]
+    },
+    {
+      "id": "island-craft-spark-2",
+      "filename": "island-craft-spark-2.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Мастерская",
+      "voice": "narrator-ru",
+      "text": "Для первого маяка нужна ещё одна искра. За дело!",
+      "sha256": "3e3b9543472969c111a075efd2b213e3e7f08789b7a6727fbcf83b2427b15658",
+      "uses": [
+        "island-craft-spark-2"
+      ]
+    },
+    {
+      "id": "island-science",
+      "filename": "island-science.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Лаборатория",
+      "voice": "narrator-ru",
+      "text": "Свет добрался до лаборатории! Поможем Ньюту запустить генератор.",
+      "sha256": "3e7c90a79b04af1c8bec281ce1f1dabed94060e192873524fdacccf0f01a3cbd",
+      "uses": [
+        "island-science"
+      ]
+    },
+    {
+      "id": "island-science-guide",
+      "filename": "island-science-guide.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Лаборатория",
+      "voice": "narrator-ru",
+      "text": "Свет добрался до лаборатории! Поможем Ньюту запустить генератор. Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "1ffbb332f1d124546621f02eac4833368234cf31533efb25849dd535c7e93619",
+      "uses": [
+        "island-science-guide"
+      ]
+    },
+    {
+      "id": "island-science-locked",
+      "filename": "island-science-locked.mp3",
+      "priority": 2,
+      "kind": "Остров",
+      "game": "Лаборатория",
+      "voice": "narrator-ru",
+      "text": "Сначала зажги маяк на острове «Лаборатория». Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "abcdfdca0c54bcb59cb5f41af8866a08c55cae64ecf9bef251cb090d36e3a398",
+      "uses": [
+        "island-science-locked"
+      ]
+    },
+    {
+      "id": "island-science-spark-1",
+      "filename": "island-science-spark-1.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Лаборатория",
+      "voice": "narrator-ru",
+      "text": "В генераторе вспыхнула искра. Найдём ещё две!",
+      "sha256": "98da7e7e654e5acfcae70caf886ed4dafe9cdddae4654f3f9508870a0f2e2307",
+      "uses": [
+        "island-science-spark-1"
+      ]
+    },
+    {
+      "id": "island-science-spark-2",
+      "filename": "island-science-spark-2.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Лаборатория",
+      "voice": "narrator-ru",
+      "text": "Слышишь, генератор гудит? До запуска одна искра!",
+      "sha256": "6e241f25e090e24aea97388667458c85afee7c01760129824b1ba656d2c269e5",
+      "uses": [
+        "island-science-spark-2"
+      ]
+    },
+    {
+      "id": "island-library",
+      "filename": "island-library.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Библиотека",
+      "voice": "narrator-ru",
+      "text": "Джейс нашла записку с паролем от маяка. Но ветер перепутал буквы!",
+      "sha256": "b3671b3ffab9db28411710108055eb88c791b3743258ba3d1f2a618b05eb5b49",
+      "uses": [
+        "island-library"
+      ]
+    },
+    {
+      "id": "island-library-guide",
+      "filename": "island-library-guide.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Библиотека",
+      "voice": "narrator-ru",
+      "text": "Джейс нашла записку с паролем от маяка. Но ветер перепутал буквы! Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "c646a3335deb93e777ba16b5bd73956414acd534f6b4a977eab0ea8acfbe6e17",
+      "uses": [
+        "island-library-guide"
+      ]
+    },
+    {
+      "id": "island-library-locked",
+      "filename": "island-library-locked.mp3",
+      "priority": 2,
+      "kind": "Остров",
+      "game": "Библиотека",
+      "voice": "narrator-ru",
+      "text": "Сначала зажги маяк на острове «Библиотека». Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "4869825cb6c580bcb97adb03e146b07cf8ad84d0de57ae6d7ce67af72469c638",
+      "uses": [
+        "island-library-locked"
+      ]
+    },
+    {
+      "id": "island-library-spark-1",
+      "filename": "island-library-spark-1.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Библиотека",
+      "voice": "narrator-ru",
+      "text": "Первая искра осветила полки. Найдём ещё две!",
+      "sha256": "641010bbfae0796705eb49029506b89365c4cecae08be74bdb186ae8deece95f",
+      "uses": [
+        "island-library-spark-1"
+      ]
+    },
+    {
+      "id": "island-library-spark-2",
+      "filename": "island-library-spark-2.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Библиотека",
+      "voice": "narrator-ru",
+      "text": "Искры сложились в стрелку! Она укажет путь к последней искре в библиотеке.",
+      "sha256": "af7f8a8d8f56dcf193a6dc30d6e06bf24fdd9d645fa54644ba0034bdc298dae5",
+      "uses": [
+        "island-library-spark-2"
+      ]
+    },
+    {
+      "id": "island-art",
+      "filename": "island-art.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Остров искусств",
+      "voice": "narrator-ru",
+      "text": "Рэн готовит праздник света. Для четвёртого маяка нужны краски и отгадки!",
+      "sha256": "8cbc9924de6e212e5c7cdd114c22b90311fd94a925d098beb29c1f56df63b677",
+      "uses": [
+        "island-art"
+      ]
+    },
+    {
+      "id": "island-art-guide",
+      "filename": "island-art-guide.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Остров искусств",
+      "voice": "narrator-ru",
+      "text": "Рэн готовит праздник света. Для четвёртого маяка нужны краски и отгадки! Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "13ea1fb0b672a0ef3f6551e94cb78be88b3bc2a8f17ba964161316eb0c3b69be",
+      "uses": [
+        "island-art-guide"
+      ]
+    },
+    {
+      "id": "island-art-locked",
+      "filename": "island-art-locked.mp3",
+      "priority": 2,
+      "kind": "Остров",
+      "game": "Остров искусств",
+      "voice": "narrator-ru",
+      "text": "Сначала зажги маяк на острове «Остров искусств». Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "cbb80e2b07eb470d100866115eb56e880f39c86e2bdb1f8b9d1aeeefe3574536",
+      "uses": [
+        "island-art-locked"
+      ]
+    },
+    {
+      "id": "island-art-spark-1",
+      "filename": "island-art-spark-1.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Остров искусств",
+      "voice": "narrator-ru",
+      "text": "На сцене загорелся первый прожектор. Зажжём второй!",
+      "sha256": "aa090617c95d34d3bb01f6383a67870cceba8c03c241a6e2156189b839d5e214",
+      "uses": [
+        "island-art-spark-1"
+      ]
+    },
+    {
+      "id": "island-tree",
+      "filename": "island-tree.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Дерево света",
+      "voice": "narrator-ru",
+      "text": "Остался главный маяк! Соберём друзей у Дерева света и зажжём звезду.",
+      "sha256": "e6db6de702fba13ad8f6ba50546c5577b5b4d0316faa6d06d2e1f341f3056599",
+      "uses": [
+        "island-tree"
+      ]
+    },
+    {
+      "id": "island-tree-guide",
+      "filename": "island-tree-guide.mp3",
+      "priority": 1,
+      "kind": "Остров",
+      "game": "Дерево света",
+      "voice": "narrator-ru",
+      "text": "Остался главный маяк! Соберём друзей у Дерева света и зажжём звезду. Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "56a351ccd2664b47149c89b1c3ca1af3deec73477df5309b763313c8d5a74aa1",
+      "uses": [
+        "island-tree-guide"
+      ]
+    },
+    {
+      "id": "island-tree-locked",
+      "filename": "island-tree-locked.mp3",
+      "priority": 2,
+      "kind": "Остров",
+      "game": "Дерево света",
+      "voice": "narrator-ru",
+      "text": "Сначала зажги маяк на острове «Дерево света». Пройди один уровень в каждой игре острова. Каждая игра даёт одну искру.",
+      "sha256": "bab6105b9abfce6b796b515bed9a5183a262ffa5cce11739b20ca3db916ec82a",
+      "uses": [
+        "island-tree-locked"
+      ]
+    },
+    {
+      "id": "island-tree-spark-1",
+      "filename": "island-tree-spark-1.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Дерево света",
+      "voice": "narrator-ru",
+      "text": "Первая искра уже на ветке. Ещё две, и зажжём звезду!",
+      "sha256": "7bf9dc7fbd466b807311fe0d463f0e636b125417a20318c8c87569cd0eb17b78",
+      "uses": [
+        "island-tree-spark-1"
+      ]
+    },
+    {
+      "id": "island-tree-spark-2",
+      "filename": "island-tree-spark-2.mp3",
+      "priority": 1,
+      "kind": "Искра",
+      "game": "Дерево света",
+      "voice": "narrator-ru",
+      "text": "Дерево светится! Осталась всего одна искра.",
+      "sha256": "4d7e7777ee913ebca108bf3bef6d6452c4d3cd081c32abd952af41c9db60b5de",
+      "uses": [
+        "island-tree-spark-2"
+      ]
+    },
+    {
       "id": "story-shadows",
       "filename": "story-shadows.mp3",
       "priority": 1,

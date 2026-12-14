@@ -19,6 +19,7 @@ export default defineConfig({
       const shell=[...html.matchAll(/\b(?:src|href)="\.\/(assets\/[^"?]+\.(?:js|css))"/g)].map(match=>'./'+match[1]);
       const version = 'neurons-' + Date.now().toString(36);
       const homeFiles=[
+        ...readdirSync(resolve('public/art')).filter(p=>p.startsWith('quest-')).map(p=>'./art/'+p),
         './art/Vinch.webp','./art/cloud.webp','./art/world.webp','./art/star.webp',
         ...readdirSync(resolve('public/fonts')).map((p)=>'./fonts/'+p),
         ...readdirSync(resolve('public/props')).map((p)=>'./props/'+p),
