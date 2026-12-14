@@ -1,64 +1,119 @@
-import { makeMaze,neighbors,route } from '../rules';
-import { panel,label,color,button } from '../play/draw';
-import { gridLayout,drawMaze } from '../play/maze-board';
-import type { RoundFactory } from '../play/types';
 import type Phaser from 'phaser';
-const WORDS=['КОТ','ДОМ','СЫР','МЯЧ','РЫБА','ЛУНА','ЖУК','ТОРТ'];
-const create:RoundFactory=(c)=>{
-  const word=c.mode==='together'?['А','О','У','И','АУ','ОЙ','МЫ','ДА'][c.level]:WORDS[c.level];let part=0,maze=makeMaze(c.level,part,c.mode==='together'?5:7),path=[maze.start],busy=false,solved=false,hinted:number[]=[];
+import { passwordLesson } from '../password';
+import { neighbors,route } from '../rules';
+import { gridLayout } from '../play/maze-board';
+import { panel,label,picture } from '../play/draw';
+import type { RoundFactory } from '../play/types';
+
+const create:RoundFactory=c=>{
+  const {word,maze,pickups}=passwordLesson(c.level,c.mode);
+  const together=c.mode==='together';
+  const path=[maze.start];
+  const current=()=>path[path.length-1];
+  const layout=()=>gridLayout(c,maze,.155,.74);
+  let part=0,solved=false,guided=false;
   let last:{x:number;y:number}|null=null;
-  const layout=()=>gridLayout(c,maze);
+
   function render(){
-    c.clear();const h=c.height,l=layout();
-    [...word].forEach((char,i)=>{
-      const x=360-(word.length-1)*98/2+i*98;
-      const found=i<part||(busy&&i===part);
-      panel(c,x,h*.075,82,74,found?'#edf9f2':'#fff','#d7e6ef',17);
-      label(c,x,h*.075,found?char:'·',38,{color:found?'#5c947e':'#acb6c6'});
+    c.clear();
+    const h=c.height,l=layout(),size=l.cell,n=maze.width;
+    const gap=Math.min(88,630/word.length,h*.127);
+    [...word].forEach((ch,i)=>{
+      const x=360+(i-(word.length-1)/2)*gap;
+      panel(c,x,h*.065,gap*.86,gap*.86,i<part?'#e1f6eb':'#fff',i<part?'#80bfab':'#c7deef',14);
+      label(c,x,h*.065,i<part?ch:'·',gap*.55,{fontStyle:'bold',color:'#326883'});
     });
-    drawMaze(c,maze,l,path);
+    panel(c,360,l.y+l.size/2,l.size+28,l.size+28,'#fff','#c8e4ed',20);
     const g=c.scene.add.graphics();c.root.add(g);
-    hinted.forEach((at)=>{const p=l.point(at);g.fillStyle(color(c.info.accent),.5).fillCircle(p.x,p.y,l.cell*.10);});
-    const start=l.point(maze.start),end=l.point(maze.end),now=l.point(path.at(-1)!);
-    g.fillStyle(0xd8edf5).fillCircle(start.x,start.y,l.cell*.34);
-    label(c,start.x,start.y,String(part+1),l.cell*.42,{fontStyle:'bold',color:'#6e91a8'});
-    g.fillStyle(0xf4dc9b).fillRoundedRect(end.x-l.cell*.4,end.y-l.cell*.4,l.cell*.8,l.cell*.8,12);
-    label(c,end.x,end.y,word[part]??'✓',l.cell*.48,{fontStyle:'bold'});
-    g.fillStyle(color(c.info.accent)).fillCircle(now.x,now.y,l.cell*.21);
-    g.fillStyle(0xffffff).fillCircle(now.x,now.y,l.cell*.08);
-    if(busy&&!solved)button(c,'next-letter',360,h*.95,450,Math.min(80,h*.095),'Буква '+word[part]+' найдена · Дальше',()=>{
-      part++;maze=makeMaze(c.level,part,c.mode==='together'?5:7);path=[maze.start];busy=false;hinted=[];render();
-      c.hooks.feedback('Найди следующую букву пароля.');
-    });
-    else label(c,360,h*.95,solved?'ПРОЧИТАЙ ПАРОЛЬ':'Дорожка '+Math.min(part+1,word.length)+' из '+word.length,26,{color:'#8c9bb0'});
-  }
-  function step(index:number){
-    if(busy||solved||index<0||!maze.cells[index]||index===path.at(-1))return;
-    const back=path.indexOf(index);
-    if(back>=0){path=path.slice(0,back+1);render();return;}
-    if(!neighbors(maze,path.at(-1)!).includes(index))return;
-    path.push(index);render();
-    if(index===maze.end){
-      busy=true;
-      if(part+1===word.length){part++;solved=true;render();c.hooks.win(c.mode==='together'?(word.length===1?'Ты нашёл букву «'+word+'»!':'Вы нашли пароль «'+word+'»! Прочитайте его вместе.'):'Пароль «'+word+'» собран. Прочитай его!');return;}
-      render();c.hooks.feedback('Буква «'+word[part]+'» открыта! Рассмотри её и нажми «Дальше».','good');
+    const wall=Math.max(5,size*.083);
+    g.lineStyle(wall,0x405e83);
+    for(let i=0;i<n*n;i++){
+      const p=l.point(i),x=p.x-size/2,y=p.y-size/2,links=neighbors(maze,i);
+      if(i<n)g.lineBetween(x,y,x+size,y);
+      if(i%n===0&&(together||i!==maze.start))g.lineBetween(x,y,x,y+size);
+      if(!links.includes(i+1)&&(together||i!==maze.end))g.lineBetween(x+size,y,x+size,y+size);
+      if(!links.includes(i+n))g.lineBetween(x,y+size,x+size,y+size);
+      c.controls.push({id:'cell-'+i,...p,width:size,height:size});
     }
+    const start=l.point(maze.start),end=l.point(maze.end);
+    if(!together){
+      label(c,l.x/2,start.y,'➜',30,{color:'#269277'});
+      label(c,720-l.x/2,end.y,'➜',30,{color:'#cd6844'});
+    }
+    g.lineStyle(size*.28,0x68c8cf).beginPath().moveTo(start.x,start.y);
+    for(const at of path){const p=l.point(at);g.lineTo(p.x,p.y);}
+    g.strokePath();
+    if(guided&&!solved){
+      for(const at of route(maze,current(),maze.end).slice(1)){
+        const p=l.point(at);g.fillStyle(0x8655ac).fillCircle(p.x,p.y,size*.105);
+      }
+    }
+    if(!solved)picture(c,'house',end.x,end.y,size*.87);
+    const p=l.point(current());
+    g.fillStyle(0x207c91).fillCircle(p.x,p.y,size*.35);
+    g.fillStyle(0xffffff).fillCircle(p.x,p.y,size*.18);
+    if(solved)label(c,360,h*.955,'ПАРОЛЬ СОБРАН!',28,{color:'#357b65'});
+    else label(c,360,h*.955,'Буквы  '+part+' / '+word.length,27,{color:'#54728c'});
+  }
+
+  function step(at:number){
+    if(solved||!neighbors(maze,current()).includes(at))return;
+    if(path.at(-2)===at)path.pop();
+    else path.push(at);
+    if(at===pickups[part]){
+      part++;
+      if(at===maze.end){
+        solved=true;render();
+        c.hooks.win(word.length===1?'Ты нашёл букву «'+word+'»!':'Пароль «'+word+'» собран!');
+        return;
+      }
+      c.hooks.feedback('Нашли букву «'+word[part-1]+'»! Продолжай путь к домику.','good');
+    }
+    render();
+  }
+
+  // A tap may follow a straight corridor, but never skip a turn or cross a wall.
+  function walkTo(at:number){
+    const from=current(),n=maze.width;
+    if(at<0||at===from||solved)return;
+    const sameRow=Math.floor(at/n)===Math.floor(from/n);
+    if(!sameRow&&at%n!==from%n)return;
+    const stride=Math.sign(at-from)*(sameRow?1:n);
+    for(let i=from;i!==at;i+=stride){
+      if(!neighbors(maze,i).includes(i+stride))return;
+    }
+    for(let i=from;i!==at&&!solved;i+=stride)step(i+stride);
+  }
+  function down(p:Phaser.Input.Pointer){
+    last={x:p.x,y:p.y};
+    const at=layout().index(p.x,p.y),from=current();
+    walkTo(at);
+    if(!solved&&at>=0&&at!==from&&current()===from)c.hooks.feedback('Здесь стена или поворот. Начни от белой точки и веди по проходу.');
   }
   function move(p:Phaser.Input.Pointer){
-    if(!p.isDown)return;
-    const from=last??{x:p.x,y:p.y},steps=Math.ceil(Math.hypot(p.x-from.x,p.y-from.y)/(layout().cell/4))||1;
-    for(let i=1;i<=steps;i++)step(layout().index(from.x+(p.x-from.x)*i/steps,from.y+(p.y-from.y)*i/steps));
+    if(!p.isDown||!last||solved)return;
+    const l=layout(),dx=p.x-last.x,dy=p.y-last.y;
+    const steps=Math.ceil(Math.hypot(dx,dy)/(l.cell/4));
+    for(let i=1;i<=steps;i++)walkTo(l.index(last.x+dx*i/steps,last.y+dy*i/steps));
     last={x:p.x,y:p.y};
   }
-  const down=(p:Phaser.Input.Pointer)=>{
-    last={x:p.x,y:p.y};const at=layout().index(p.x,p.y),current=path.at(-1)!;
-    if(at>=0&&!busy&&!solved&&at!==current&&!path.includes(at)&&!neighbors(maze,current).includes(at))c.hooks.feedback('Начни у белой точки и двигайся по соседним клеткам дорожки.');
-    step(at);
+  function up(){last=null;}
+  function key(e:KeyboardEvent){
+    const delta:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-maze.width,ArrowDown:maze.width};
+    if(e.key in delta){e.preventDefault();step(current()+delta[e.key]);}
+  }
+  const input=c.scene.input;
+  input.on('pointerdown',down);input.on('pointermove',move);input.on('pointerup',up);input.on('gameout',up);
+  input.keyboard?.on('keydown',key);
+  c.hooks.instruction('Веди белую точку к домику. По пути откроются буквы пароля.');
+  return {
+    render,hasProgress:()=>part>0||path.length>1,
+    hint(){guided=true;render();c.hooks.feedback('Иди по фиолетовым точкам. В тупике вернись до поворота.');},
+    dispose(){
+      input.off('pointerdown',down);input.off('pointermove',move);input.off('pointerup',up);input.off('gameout',up);
+      input.keyboard?.off('keydown',key);
+    },
+    inspect:()=>({word,part,maze,path,solved,pickups,solution:route(maze,current(),maze.end)})
   };
-  const up=()=>{last=null;};
-  const key=(e:KeyboardEvent)=>{const at=path.at(-1)!,diff:Record<string,number>={ArrowLeft:-1,ArrowRight:1,ArrowUp:-maze.width,ArrowDown:maze.width};if(e.key in diff){e.preventDefault();step(at+diff[e.key]);}};
-  c.scene.input.on('pointerdown',down);c.scene.input.on('pointermove',move);c.scene.input.on('pointerup',up);c.scene.input.keyboard?.on('keydown',key);
-  c.hooks.instruction(c.mode==='together'?'Дойди от точки до буквы. Нажимай на соседние клетки или веди пальцем.':'Проведи дорожку от числа к букве и собери пароль.');
-  return {render,hasProgress:()=>part>0||path.length>1,hint(){if(busy){c.hooks.feedback('Буква найдена. Нажми «Дальше» под лабиринтом.');return;}hinted=route(maze,path.at(-1)!,maze.end);render();c.hooks.feedback('Маленькие точки показывают путь к букве.');},dispose(){c.scene.input.off('pointerdown',down);c.scene.input.off('pointermove',move);c.scene.input.off('pointerup',up);c.scene.input.keyboard?.off('keydown',key);},inspect:()=>({word,part,maze,path,busy,solved,solution:route(maze,path.at(-1)!,maze.end)})};
 };
 export default create;

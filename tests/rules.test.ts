@@ -1,7 +1,8 @@
+import { passwordLesson } from '../src/password.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { random, shuffled, deranged, makeMaze, neighbors, route, pour, sortedTubes, tubeSolution, TOGETHER_TUBES, TUBE_LEVELS, clockHands, formatClock } from '../src/rules.ts';
-import { clockLesson, guideForLevel, MEMORY_COUNTS, WIRE_COUNTS, SHADOW_OPTIONS, CIPHER_WORDS, GUIDES } from '../src/learning.ts';
+import { clockLesson, guideForLevel, MEMORY_COUNTS, WIRE_COUNTS, FIRST_ROUTES, WIRE_ROUTES, SHADOW_OPTIONS, CIPHER_WORDS, GUIDES } from '../src/learning.ts';
 import {searchLesson,SEARCH_COUNTS,paintLesson,riddleLesson,riddleChoices,RIDDLES} from '../src/expansion.ts';
 import {readSchulteCompleted,SCHULTE_LEVELS} from '../src/standalone-progress.ts';
 import {TOTAL_LEVELS as ORIGINAL_SCHULTE_LEVELS,LEVELS as SCHULTE_RULES,buildPuzzle as buildSchultePuzzle} from '../vendor/schulte/src/config.js';
@@ -76,7 +77,7 @@ test('memory, silhouette and tracing lessons begin small and grow gradually',()=
     for(let i=1;i<counts.length;i++)assert.ok(counts[i]>=counts[i-1]&&counts[i]-counts[i-1]<=1);
   }
   assert.equal(MEMORY_COUNTS[0],2);assert.equal(WIRE_COUNTS[0],1);assert.equal(SHADOW_OPTIONS[0],3);
-  for(let i=1;i<CIPHER_WORDS.length;i++)assert.ok(CIPHER_WORDS[i].length>=CIPHER_WORDS[i-1].length);
+  for(let i=1;i<CIPHER_WORDS.length;i++)assert.ok(CIPHER_WORDS[i].join('').length>=CIPHER_WORDS[i-1].join('').length);
 });
 test('every collection scene has three concrete instructions and guidance for all eight lessons',()=>{
   assert.equal(Object.keys(GUIDES).length,14);
@@ -171,7 +172,13 @@ test('shadow sessions require multiple comparisons and always have one exact mat
       assert.equal(new Set(q.options).size,q.options.length);
       assert.ok(q.options.length>=3&&q.options.length<=4);
       if(q.family)assert.ok(q.options.every(key=>key.startsWith('shadow-'+q.family+'-')));
-      assert.ok(Math.abs(q.rotation)<=22);
+      assert.ok(Math.abs(q.rotation)>=60&&Math.abs(q.rotation)<=180);
+      assert.equal(!!q.cover,level>=2);
+      if(q.cover)assert.ok(q.gap>0&&q.gap<.6);
+      const junior=shadowLesson(level,part,'together');
+      assert.ok(Math.abs(junior.rotation)<=22);
+      assert.equal(junior.cover,null);
+      assert.equal(junior.options.length,q.options.length);
       for(const key of q.options)assert.ok(existsSync(new URL('../public/props/'+key+'.svg',import.meta.url)));
     }
   }
@@ -248,7 +255,7 @@ test('adult-assisted tasks are solvable with small sets and visual matching',()=
     assert.ok(searchLesson(i,'together').targets.length<searchLesson(i).targets.length);
     assert.ok(riddleLesson(i,'together').choiceCount<riddleLesson(i).choiceCount);
     const shadow=shadowLesson(i,0,'together');
-    assert.equal(shadow.rotation,0);assert.ok(shadow.options.includes(shadow.answer));
+    assert.ok(Math.abs(shadow.rotation)<=22);assert.ok(shadow.options.includes(shadow.answer));
   });
 });
 
@@ -274,5 +281,34 @@ test('switching ages keeps legacy, assisted and original Schulte progress indepe
     selectMode('solo');
     if(original)Object.defineProperty(globalThis,'localStorage',original);
     else Reflect.deleteProperty(globalThis,'localStorage');
+  }
+});
+
+test('password corridors are connected, have real forks and spell the word along the route',()=>{
+  for(const mode of ['solo','together'] as const)for(let level=0;level<8;level++){
+    const {maze,word,pickups}=passwordLesson(level,mode);
+    const path=route(maze);
+    assert.ok(path.length>=(mode==='solo'?17:7));
+    assert.ok(path.filter(i=>neighbors(maze,i).length>=3).length>=(mode==='solo'?5:2));
+    assert.equal(pickups.length,word.length);
+    assert.deepEqual(path.filter(i=>pickups.includes(i)),pickups);
+    assert.equal(pickups.at(-1),maze.end);
+    assert.equal(maze.passages!.flat().length,2*(maze.cells.length-1));
+    for(let i=0;i<maze.cells.length;i++){
+      assert.ok(route(maze,maze.start,i).length);
+      for(const j of neighbors(maze,i))assert.ok(neighbors(maze,j).includes(i));
+    }
+  }
+});
+test('cipher pairs fit the key and wire layouts change on every level',()=>{
+  for(const pair of CIPHER_WORDS){
+    assert.equal(pair.length,2);
+    assert.ok(new Set(pair.join('')).size<=8);
+  }
+  for(const routes of [FIRST_ROUTES,WIRE_ROUTES]){
+    assert.equal(new Set(routes.map(rows=>rows[0].join())).size,8);
+    for(const rows of routes){
+      for(const end of [0,-1])assert.equal(new Set(rows.map(row=>row.at(end))).size,rows.length);
+    }
   }
 });

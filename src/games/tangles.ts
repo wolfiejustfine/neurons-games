@@ -1,18 +1,25 @@
+import { FIRST_ROUTES,WIRE_ROUTES } from '../learning';
 import { label,color,distance } from '../play/draw';
-import { WIRE_COUNTS } from '../learning';
 import type { RoundFactory } from '../play/types';
 import type Phaser from 'phaser';
 const COLORS=['#d4a94e','#74abc6','#b090cf','#84b89b'];
 const create:RoundFactory=(c)=>{
-  const count=c.mode==='together'?(c.level<4?1:2):WIRE_COUNTS[c.level];
   let active=0,progress=0,tracing=false,solved=false,busy=false,showHint=false,last:{x:number;y:number}|null=null;
   const ringsVisible=()=>c.mode==='together'||showHint;
-  const nextIndex=()=>Math.min(100,progress+12);
+  const nextIndex=(points:{x:number;y:number}[])=>{
+    let i=progress;
+    while(i<100&&i<progress+12&&distance(points[i],points[progress])<68)i++;
+    return i;
+  };
+  const patterns=c.mode==='together'?FIRST_ROUTES:WIRE_ROUTES;
+  const bends=patterns[c.level];
+  const count=bends.length;
   function paths(){
-    return Array.from({length:count},(_,wire)=>Array.from({length:101},(_,i)=>{
-      const t=i/100,start=(wire+.7)/(count+.4),end=(count-wire-.3)/(count+.4);
-      const middle=Math.sin(t*Math.PI*2+(wire%2?Math.PI:0))*(c.mode==='together'?.025+c.level*.008:.10+c.level*.005);
-      return {x:85+550*t,y:c.height*(.16+.63*(start*(1-t)+end*t+middle*Math.sin(t*Math.PI)))};
+    return bends.map(row=>Array.from({length:101},(_,i)=>{
+      const t=i/100,at=t*(row.length-1),k=Math.min(row.length-2,Math.floor(at));
+      const blend=(1-Math.cos((at-k)*Math.PI))/2;
+      const lane=row[k]+(row[k+1]-row[k])*blend;
+      return {x:85+550*t,y:c.height*(.085+.078*lane)};
     }));
   }
   function render(){
@@ -36,8 +43,8 @@ const create:RoundFactory=(c)=>{
         g.lineStyle(5,0xffffff).strokeCircle(start.x,start.y,29);label(c,start.x,start.y,String(wire+1),25,{color:'#fff',fontStyle:'bold'});
         const p=points[progress];g.fillStyle(0xffffff).fillCircle(p.x,p.y,12);
         c.controls.push({id:'wire-start',x:p.x,y:p.y,width:66,height:66});
-        if(ringsVisible()&&progress<98){
-          const ring=points[nextIndex()];
+        if(ringsVisible()&&progress<100){
+          const ring=points[nextIndex(points)];
           g.fillStyle(0xfff7db).fillCircle(ring.x,ring.y,21).lineStyle(5,0x8a631f).strokeCircle(ring.x,ring.y,21);
           c.controls.push({id:'wire-next',x:ring.x,y:ring.y,width:72,height:72});
         }
@@ -56,7 +63,7 @@ const create:RoundFactory=(c)=>{
       const otherWire=paths().some((line,wire)=>wire>active&&line.some(point=>distance(p,point)<28));
       c.hooks.feedback(otherWire?'Ты перешёл на другой провод. Вернись к белой точке и продолжай по яркому.':'Палец вышел за край провода. Продолжи от белой точки — пройденный путь сохранён.');return;
     }
-    progress=Math.max(progress,best);render();
+    if(best>progress){progress=best;render();}
     if(progress>=98&&distance(p,points[100])<35){
       busy=true;tracing=false;c.hooks.feedback('Провод распутан!','good');
       c.scene.time.delayedCall(350,()=>{active++;progress=0;showHint=false;busy=false;if(active===count){solved=true;render();c.hooks.win();}else render();});
@@ -64,7 +71,7 @@ const create:RoundFactory=(c)=>{
   }
   const down=(p:Phaser.Input.Pointer)=>{
     if(busy||solved)return;
-    const points=paths()[active],next=points[nextIndex()];
+    const points=paths()[active],next=points[nextIndex(points)];
     if(ringsVisible()&&distance(p,next)<38&&distance(p,next)<distance(p,points[progress])){
       tracing=true;advance(next);tracing=false;last=null;return;
     }

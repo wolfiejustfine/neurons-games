@@ -9,7 +9,7 @@ export function deranged<T>(items:readonly T[],rng:()=>number):T[] {
   const offset=1+Math.floor(rng()*(items.length-1));
   return items.map((_,i)=>items[(i+offset)%items.length]);
 }
-export interface Maze { width:number; height:number; cells:boolean[]; start:number; end:number; }
+export interface Maze { width:number; height:number; cells:boolean[]; start:number; end:number; passages?:number[][]; }
 export function makeMaze(level:number,variant=0,n=7):Maze {
   const cells=Array<boolean>(n*n).fill(false), rng=random(786+level*123+variant*47), seen=new Set<number>();
   const carve=(x:number,y:number)=>{
@@ -23,6 +23,7 @@ export function makeMaze(level:number,variant=0,n=7):Maze {
   return {width:n,height:n,cells,start:n+1,end:(n-2)*n+n-2};
 }
 export function neighbors(maze:Maze,index:number):number[] {
+  if(maze.passages)return maze.passages[index]??[];
   const x=index%maze.width,y=Math.floor(index/maze.width);
   return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&b>=0&&a<maze.width&&b<maze.height&&maze.cells[b*maze.width+a]).map(([a,b])=>b*maze.width+a);
 }

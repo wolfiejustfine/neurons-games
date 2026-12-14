@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 const server=await createServer({configFile:false,cacheDir:'node_modules/.vite-voice-script',appType:'custom',server:{middlewareMode:true}});
 try{
   const {GAMES,gameById}=await server.ssrLoadModule('/src/catalog.ts');
-  const {guideForLevel}=await server.ssrLoadModule('/src/learning.ts');
+  const {guideForLevel,FIRST_PICTURES,PICTURE_WORDS,pictureHint}=await server.ssrLoadModule('/src/learning.ts');
   const {RIDDLES,paintLesson}=await server.ssrLoadModule('/src/expansion.ts');
   const {PROOFREAD_WORDS,proofreadingLesson}=await server.ssrLoadModule('/src/challenges.ts');
   const lines=[],byText=new Map();
@@ -49,10 +49,10 @@ try{
     add('task-together-proofreading-word-'+(n+1),'Задание 4–5 лет','Стоп, ошибка!','Найди все надписи как на образце: '+target+'.',1);
   }
   for(const r of RIDDLES)add('riddle-'+r.id,'Загадка','Колесо загадок',r.text,1);
-  const anagrams=['КОТ','ДОМ','СЫР','МЯЧ','РЫБА','ЛУНА','ЖУК','ТОРТ'];
+  const anagrams=[...FIRST_PICTURES,...PICTURE_WORDS].map(([word])=>word);
   anagrams.forEach((word,i)=>{
     add('picture-name-'+(i+1),'Название картинки','Буквы на ветру','Это '+word.toLowerCase()+'. Собери слово «'+word+'».',2);
-    add('picture-hint-'+(i+1),'Подсказка','Буквы на ветру','На картинке '+word.toLowerCase()+'. Произнеси слово медленно и прислушайся к звукам.',2);
+    if(i>=FIRST_PICTURES.length)add('picture-hint-'+(i+1),'Подсказка','Буквы на ветру',pictureHint(word),2);
   });
   for(let n=0;n<8;n++)paintLesson(n).problems.forEach((p,i)=>add('math-'+(n+1)+'-'+(i+1),'Пример','Цветные открытия',p.expression.replace('−','минус').replace('+','плюс'),2));
   for(const [i,text] of ['Получилось! Можно рассмотреть решение и идти дальше.','Все тени узнаны! Ты внимательно сравнил детали.','Новая тень. Сравни детали.','Точно! Рассмотри предмет и нажми «Следующая тень».'].entries())add('feedback-'+(i+1),'Обратная связь','Общее',text,2);

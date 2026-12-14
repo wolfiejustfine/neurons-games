@@ -88,3 +88,9 @@
 .model-dots .removed {background:white;border:1px solid #a08a98;color:#77526a;font:700 14px/1 Arial}
 .model-dots .removed::after {content:"×"}
 @media(max-height:700px){.math-help~.number-pad{gap:6px}.math-help~.number-pad button{min-height:44px}.number-expression{margin:6px 0}.dialog .number-note{min-height:0;margin:6px 0 10px}}
+
+#round-dots .earned {background:#edb647;box-shadow:0 0 0 3px #f7e5b3}
+@media(prefers-reduced-motion:no-preference){
+  #round-dots .earned {animation:earn-star .55s ease-out}
+  @keyframes earn-star {45%{transform:scale(1.8)}}
+}

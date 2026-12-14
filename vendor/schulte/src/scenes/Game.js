@@ -51,7 +51,7 @@ export default class Game extends Phaser.Scene {
     this.setTarget(this.targets[0], false);
 
     const world = this.info.world;
-    if (!this.isDaily && this.info.index === 0 && !save.seenWorld(world.id)) {
+    if (!this.isDaily && this.level === 1 && !save.seenWorld(world.id)) {
       save.markWorld(world.id);
       this.showIntro(world, () => this.buildField());
     } else {

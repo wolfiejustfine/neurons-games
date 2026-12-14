@@ -20,7 +20,7 @@ const create:RoundFactory=(c)=>{
     const gridTop=together?h*.28:h*.27+16,gridBottom=h*.89;
     const stepY=Math.min(together?215:176,(gridBottom-gridTop)/rows);
     const top=(gridTop+gridBottom-(rows-1)*stepY)/2;
-    const cardW=cols===2?245:192,cardH=Math.min(together?174:142,stepY-12);
+    const cardW=cols===2?245:214,cardH=Math.min(together?174:142,stepY-12);
     if(!together){
       button(c,'tool-good',188,h*.105,280,88,'Подчеркнуть',()=>{tool=true;render();},tool);
       button(c,'tool-bad',532,h*.105,280,88,'Зачеркнуть',()=>{tool=false;render();},!tool);
@@ -39,10 +39,13 @@ const create:RoundFactory=(c)=>{
       markedWord(sample,360,h*(together?.15:.23),540,together?44:33);
     }else label(c,360,h*(together?.13:.205),'Образец: '+sample,together?44:33,{color:'#596f90',fontStyle:'bold'});
     words.forEach((word,i)=>{
-      const x=cols===2?220+(i%2)*280:145+(i%3)*215,y=top+Math.floor(i/cols)*stepY;
+      const x=cols===2?220+(i%2)*280:129+(i%3)*231,y=top+Math.floor(i/cols)*stepY;
       panel(c,x,y,cardW,cardH,marks[i]===null?'#fff':'#f1f8f5',highlight===i?c.info.accent:'#e0e9f0',22);
       if(i===compared&&comparison)markedWord(comparison.aligned,x,y-5,cardW-20,Math.min(together?48:36,(cardW-20)/sample.length*1.13));
-      else label(c,x,y-5,word,Math.min(together?48:37,(cardW-24)/word.length*1.45),{fontStyle:'bold',color:'#6b7290'});
+      else {
+        const text=label(c,x,y-5,word,together?48:37,{fontStyle:'bold',color:'#52607e'});
+        text.setScale(Math.min(1,(cardW-14)/text.width));
+      }
       if(marks[i]!==null){
         const g=c.scene.add.graphics();c.root.add(g);g.lineStyle(7,marks[i]?0x67ad92:0xcb9397,1);
         if(marks[i])g.lineBetween(x-62,y+27,x+62,y+27);

@@ -39,7 +39,7 @@ app.innerHTML=[
   '<section class="world-note"><img loading="lazy" src="'+base+'art/world.webp" alt="Парящие острова Мозгополиса"><div><span class="eyebrow">ДОБРО ПОЖАЛОВАТЬ ДОМОЙ</span><h2>Здесь живёт любопытство</h2><p>На каждом острове тебя ждёт новое открытие.</p></div></section>',
   '<footer class="site-footer"><span>Нейроны · Учимся играя</span><button id="about-open" class="text-button">Для родителей</button></footer>',
   '</main>',
-  '<main id="play" class="play hidden"><header class="play-header"><button id="back-home" class="icon-button" aria-label="К выбору игр">'+svg('back')+'</button><div class="play-heading"><span id="hero-name" class="eyebrow"></span><h1 id="play-title"></h1></div><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header><div class="round-heading"><button id="round-count" class="round-select" aria-label="Выбрать задание"></button><div id="round-dots"></div><button id="read-aloud" class="read-aloud" aria-label="Послушать подсказку или текущее задание">'+svg('sound')+'<span>Послушать</span></button></div><p id="stage-caption" class="stage-caption"></p><p id="instruction" class="instruction"></p><div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">'+svg('help')+'Как играть</button><button id="hint" class="tool-button">'+svg('bulb')+'Подсказка</button><button id="restart" class="tool-button">'+svg('reset')+'Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="next-round" class="primary">Дальше</button></div></main>',
+  '<main id="play" class="play hidden"><header class="play-header"><button id="back-home" class="icon-button" aria-label="К выбору игр">'+svg('back')+'</button><div class="play-heading"><span id="hero-name" class="eyebrow"></span><h1 id="play-title"></h1></div><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header><div class="round-heading"><button id="round-count" class="round-select" aria-label="Выбрать уровень"></button><div id="round-dots"></div><button id="read-aloud" class="read-aloud" aria-label="Послушать подсказку или текущее задание">'+svg('sound')+'<span>Послушать</span></button></div><p id="stage-caption" class="stage-caption"></p><p id="instruction" class="instruction"></p><div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">'+svg('help')+'Как играть</button><button id="hint" class="tool-button">'+svg('bulb')+'Подсказка</button><button id="restart" class="tool-button">'+svg('reset')+'Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="next-round" class="primary">Дальше</button></div></main>',
   '<div id="rotate-notice" class="rotate-notice"><div><span class="rotate-symbol">↻</span><h2>Поверни экран</h2><p>Приключения удобнее проходить вертикально.<br>Мы подождём тебя здесь.</p><button id="rotate-home" class="secondary">К приключениям</button></div></div>',
   '<div id="modal" class="modal hidden"><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"></section></div>',
   '<div id="update-notice" class="update-notice hidden">Готово обновление игр.<button id="update-button">Обновить</button></div>'
@@ -66,7 +66,7 @@ function home(){
   const card=(g:GameInfo)=>{
     const i=GAMES.findIndex(item=>item.id===g.id);
     const count=finishedCount(g.id);
-    return '<button class="game-card" data-game="'+g.id+'" style="--accent:'+g.accent+';--delay:'+(i*30)+'ms"><div class="card-art"><img src="'+base+'props/'+g.icon+'.svg" alt="" loading="lazy"><span class="card-number">'+String(i+1).padStart(2,'0')+'</span></div><div class="card-copy"><span class="card-skill">'+g.skill+'</span><h3>'+g.title+'</h3><p>'+g.short+'</p><div class="card-bottom"><span>'+(count?count+' из '+g.levels+' пройдено':(g.levels+' заданий'))+'</span>'+svg(count===g.levels?'star':'arrow')+'</div></div></button>';
+    return '<button class="game-card" data-game="'+g.id+'" style="--accent:'+g.accent+';--delay:'+(i*30)+'ms"><div class="card-art"><img src="'+base+'props/'+g.icon+'.svg" alt="" loading="lazy"><span class="card-number">'+String(i+1).padStart(2,'0')+'</span></div><div class="card-copy"><span class="card-skill">'+g.skill+'</span><h3>'+g.title+'</h3><p>'+g.short+'</p><div class="card-bottom"><span>'+(count?count+' из '+g.levels+' пройдено':(g.levels+' уровней'))+'</span>'+svg(count===g.levels?'star':'arrow')+'</div></div></button>';
   };
   el('game-grid').innerHTML=GAME_GROUPS.map(group=>'<section class="game-group" id="group-'+group.id+'" aria-labelledby="group-title-'+group.id+'"><header class="group-heading"><h3 id="group-title-'+group.id+'">'+group.title+'</h3><p>'+group.description+'</p></header><div class="game-grid">'+group.games.map(id=>card(catalogGame(id)!)).join('')+'</div></section>').join('');
   el('continue').innerHTML=(GAMES.some((g)=>finishedCount(g.id))?'Продолжить открытия':'Начать приключение')+svg('arrow');
@@ -151,13 +151,13 @@ function intro(info:GameInfo){
   showModal('<button class="dialog-close icon-button" id="intro-close" aria-label="Вернуться к выбору игр">'+svg('close')+'</button><span class="intro-step">История <span aria-hidden="true">● ○</span></span><h2 id="dialog-title">'+info.title+'</h2><div class="intro-content"><div class="story-hero"><img src="'+base+'art/'+info.hero+'.webp" alt="'+HERO_NAMES[info.hero]+'"><span>'+HERO_NAMES[info.hero]+'</span></div><blockquote class="story-bubble" id="story-text">'+info.story+'</blockquote></div><div class="intro-actions"><button id="story-read" class="guide-read">'+svg('sound')+'Послушать историю</button><button id="story-next" class="primary">Далее '+svg('arrow')+'</button></div>',hideModal,'story');
   el('intro-close').onclick=hideModal;
   el('story-read').onclick=()=>{enableSound();if(!say(info.story))el('story-read').textContent='История написана в окошке выше';};
-  el('story-next').onclick=()=>introGuide(info,n,true);
+  el('story-next').onclick=()=>introGuide(info,n);
 }
-function introGuide(info:SceneGameInfo,n:number,fromStory:boolean){
+function introGuide(info:SceneGameInfo,n:number){
   const allowed=isLevelUnlocked(info.id,n)?n:nextLevel(info.id);
-  showModal('<button class="dialog-close icon-button" id="intro-close" aria-label="Закрыть">'+svg('close')+'</button><span class="intro-step">Задание '+(allowed+1)+' из '+info.levels+' <span aria-hidden="true">○ ●</span></span><h2 id="dialog-title">Что будем делать?</h2><div class="intro-content">'+guideSteps(info,allowed)+'</div><div class="intro-actions">'+guideReadButton()+'<button id="intro-start" class="primary">Начать задание '+svg('arrow')+'</button><button id="intro-back" class="text-button intro-back">'+(fromStory?'Вернуться к истории':'Вернуться к игре')+'</button></div>',hideModal,'guide');
+  showModal('<button class="dialog-close icon-button" id="intro-close" aria-label="Закрыть">'+svg('close')+'</button><span class="intro-step">Уровень '+(allowed+1)+' из '+info.levels+' <span aria-hidden="true">○ ●</span></span><h2 id="dialog-title">Что будем делать?</h2><div class="intro-content">'+guideSteps(info,allowed)+'</div><div class="intro-actions">'+guideReadButton()+'<button id="intro-start" class="primary">Начать игру '+svg('arrow')+'</button><button id="intro-back" class="text-button intro-back">Вернуться к истории</button></div>',hideModal,'guide');
   el('intro-close').onclick=hideModal;bindGuideRead(info,allowed);
-  el('intro-back').onclick=()=>fromStory?intro(info):hideModal();
+  el('intro-back').onclick=()=>intro(info);
   el('intro-start').onclick=()=>{
     hideModal();
     if(location.hash.slice(1)!==info.id)history.pushState(null,'','#'+info.id);
@@ -181,7 +181,7 @@ async function start(info:GameInfo,n:number){
   el('play').style.setProperty('--accent',info.accent);
   el('hero-name').textContent='В ГОСТЯХ У '+({Vinch:'ВИНЧА',Newt:'НЬЮТА',Jays:'ДЖЕЙС',Aris:'АРИСА',Ren:'РЭНА'}[info.hero]);
   el('play-title').textContent=info.title;
-  el('round-count').textContent='Задание '+(n+1)+' из '+info.levels;
+  el('round-count').textContent='Уровень '+(n+1)+' из '+info.levels;
   el('stage-caption').textContent=ageMode==='together'?'Играем вместе':GUIDES[info.id].stages[n];
   el('round-dots').innerHTML=Array.from({length:info.levels},(_,i)=>'<span class="'+(i===n?'active':save.completed[info.id]?.includes(i)?'done':'')+'"></span>').join('');
   el('instruction').textContent=info.action;
@@ -215,9 +215,12 @@ async function start(info:GameInfo,n:number){
 }
 function result(info:SceneGameInfo,n:number){
   const last=n+1>=info.levels;
+  const dot=el('round-dots').children[n];
+  dot.className='done earned';
+  el('stage-caption').textContent=finishedCount(info.id)===info.levels?'Все уровни пройдены!':'Уровень '+(n+1)+' пройден!';
   el('play-tools').classList.add('hidden');el('completion').classList.remove('hidden');
   el('next-round').innerHTML=(last?'К приключениям':'Дальше')+svg('arrow');
-  el('next-round').onclick=()=>{if(last)location.hash='';else introGuide(info,n+1,false);};
+  el('next-round').onclick=()=>{if(last)location.hash='';else void start(info,n+1);};
   el('replay-round').onclick=()=>void start(info,n);
 }
 el('game-grid').onclick=(event)=>{const button=(event.target as HTMLElement).closest<HTMLElement>('[data-game]');if(button){tone();intro(catalogGame(button.dataset.game!)!);}};
@@ -261,9 +264,9 @@ el('read-aloud').onclick=()=>{
 el('round-count').onclick=()=>{
   if(!current)return;
   const info=current;
-  showModal('<button id="levels-close" class="dialog-close icon-button" aria-label="Закрыть">'+svg('close')+'</button><span class="eyebrow">'+info.title+'</span><h2 id="dialog-title">Выбери задание</h2><p class="levels-note">Пройди открытое задание, чтобы открыть следующее. К готовым можно возвращаться.</p><div class="level-grid">'+Array.from({length:info.levels},(_,i)=>{const unlocked=isLevelUnlocked(info.id,i),done=save.completed[info.id]?.includes(i);return '<button class="level-choice '+(i===level?'selected':'')+(done?' completed':'')+'" data-level="'+i+'" '+(unlocked?'':'disabled ')+'aria-label="Задание '+(i+1)+(unlocked?'':', пока закрыто')+'">'+(i+1)+'<small>'+(done?'✓':unlocked?'':svg('lock'))+'</small></button>';}).join('')+'</div>',hideModal,'levels');
+  showModal('<button id="levels-close" class="dialog-close icon-button" aria-label="Закрыть">'+svg('close')+'</button><span class="eyebrow">'+info.title+'</span><h2 id="dialog-title">Выбери уровень</h2><p class="levels-note">Пройди открытый уровень, чтобы открыть следующий. К пройденным можно возвращаться.</p><div class="level-grid">'+Array.from({length:info.levels},(_,i)=>{const unlocked=isLevelUnlocked(info.id,i),done=save.completed[info.id]?.includes(i);return '<button class="level-choice '+(i===level?'selected':'')+(done?' completed':'')+'" data-level="'+i+'" '+(unlocked?'':'disabled ')+'aria-label="Уровень '+(i+1)+(unlocked?'':', пока закрыто')+'">'+(i+1)+'<small>'+(done?'✓':unlocked?'':svg('lock'))+'</small></button>';}).join('')+'</div>',hideModal,'levels');
   el('levels-close').onclick=hideModal;
-  el('dialog').querySelectorAll<HTMLButtonElement>('[data-level]:not(:disabled)').forEach(button=>button.onclick=()=>introGuide(info,Number(button.dataset.level),false));
+  el('dialog').querySelectorAll<HTMLButtonElement>('[data-level]:not(:disabled)').forEach(button=>button.onclick=()=>void start(info,Number(button.dataset.level)));
 };
 document.querySelectorAll<HTMLButtonElement>('.sound-toggle').forEach((button)=>button.onclick=()=>{save.sound=!save.sound;persist();updateSound();if(save.sound)tone();else silence();});
 el('about-open').onclick=()=>{

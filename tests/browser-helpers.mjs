@@ -30,8 +30,8 @@ export async function waitResult(page){
 }
 export async function next(page){
   const previous=await inspect(page);await page.locator('#next-round').tap();
-  await page.locator('#intro-start').tap();
   await page.waitForFunction(old=>window.__neurons?.inspect()?.level===old+1,previous.level);
+  assert.ok(await page.locator('#modal').isHidden());
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   await page.waitForTimeout(120);
 }
@@ -70,12 +70,8 @@ export async function solve(page,id){
     const solution=state.solution;assert.ok(solution?.length);
     for(const [from,to] of solution){await tap(page,'tube-'+from);await tap(page,'tube-'+to);}
   }else if(id==='maze-codes'){
-    for(let attempt=0;attempt<5;attempt++){
-      const s=await inspect(page),r=s.round;if(r.solved)break;
-      for(const at of r.solution.slice(1))await tap(page,'cell-'+at);
-      if((await inspect(page)).round.busy&&!(await inspect(page)).round.solved)await tap(page,'next-letter');
-      await page.waitForFunction(part=>{const r=window.__neurons.inspect().round;return r.part>part||r.solved;},r.part);
-    }
+    for(const at of state.solution.slice(1))await tap(page,'cell-'+at);
+    assert.equal((await inspect(page)).round.part,state.word.length);
   }else if(id==='maze-sort'){
     for(let steps=0;steps<20;steps++){
       const s=(await inspect(page)).round;if(s.solved)break;

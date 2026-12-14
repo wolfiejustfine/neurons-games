@@ -18,7 +18,7 @@ export function guideVisual(id:SceneGameId,level:number,mode:AgeMode='solo'):str
   if(id==='schulte')return example('<span class="example-tile">2</span>'+arrow+'<span class="example-slot">2 ✓</span>','Посмотри на образец и найди такое же число среди карточек.');
   if(mode==='together'){
     if(id==='anagrams')return example('<span class="example-tile">А</span>'+arrow+'<span class="example-slot">А</span>','Сначала коснись карточки А внизу. Потом коснись клеточки с такой же буквой.');
-    if(id==='maze-codes'&&level<4)return example('<span class="example-tile">1</span>'+arrow+'<span class="example-slot">А</span>','Дойди до буквы по дорожке. Можно нажимать на соседние клетки.');
+    if(id==='maze-codes')return example('<span class="example-tile">●</span>'+arrow+prop('house'),'Проведи точку к домику. На дорожке откроется буква.');
     if(id==='tangles')return example('<span class="example-tile">●</span>'+arrow+'<span class="example-slot">◯</span>','Нажми на кружок на проводе. Каждый следующий кружок ведёт ближе к разъёму.');
     if(id==='alarms')return example(clockFace(180)+arrow+clockFace(180),'У этих часов обе стрелки смотрят одинаково.');
     if(id==='math-coloring')return example('<span class="example-tile">● ● ●</span>'+arrow+'<span class="example-slot">3</span>','Три точки. Нажми число 3.');
@@ -39,8 +39,8 @@ export function guideVisual(id:SceneGameId,level:number,mode:AgeMode='solo'):str
   if(id==='proofreading'){const sample=proofreadingLesson(level).target;return example('<span class="example-tile"><u>'+sample+'</u></span><span class="example-tile"><s>'+sample.slice(0,-1)+'</s></span>','Так выглядят готовые отметки. Рисовать линии не нужно: выбери кнопку, затем коснись надписи.');}
   if(id==='maze-sort')return example(prop('screw')+arrow+'<span class="example-bin">'+prop('screw')+'<small>ВИНТЫ</small></span>','Пример: винт относим в ящик «Винты». Гвозди — в ящик «Гвозди». Ящики с такими же значками стоят на концах дорожки.');
   if(id==='anagrams')return example('<span class="example-tile">А</span>'+arrow+'<span class="example-slot">А</span>','Пример: коснись буквы, затем пустой клетки. Если назвал картинку иначе, нажми «Что на картинке?» в игре.');
-  if(id==='shadows')return example('<span class="example-shadow">'+prop('key')+'</span>'+arrow+prop('key'),'Пример: у тени и ключа одинаковые зубчики и отверстие.');
+  if(id==='shadows')return example('<span class="example-shadow">'+prop('key')+'</span>'+arrow+prop('key'),'Сравни форму верхней части ключа и его зубчики.');
   if(id==='rearrangement')return example(prop('book')+'<span class="example-slot">?</span>'+arrow+prop('book'),'Сначала запомни место, затем верни вещь. Если забыл, кнопка «Посмотреть ещё» покажет образец и сохранит расставленные вещи.');
-  if(id==='maze-codes')return example('<span class="example-tile">1</span><span class="example-route">····→</span><span class="example-tile">К</span>','Начни у белой точки рядом с числом и веди её по светлой дорожке. Найденная буква останется на экране, пока ты не нажмёшь «Дальше».');
+  if(id==='maze-codes')return example('<span class="example-tile">●</span><span class="example-route">····→</span>'+prop('house'),'По пути к домику буквы появятся в окошках над лабиринтом.');
   return example('<svg viewBox="0 0 260 70" role="img" aria-label="Белая точка движется по выделенному проводу"><path d="M15 35C70 0 160 70 245 35" fill="none" stroke="#d4a94e" stroke-width="13"/><circle cx="15" cy="35" r="9" fill="white" stroke="#d4a94e" stroke-width="4"/><path d="m225 31 20 4-15 14" fill="none" stroke="#967437" stroke-width="4"/></svg>','Веди белую точку по яркому проводу. На пересечении продолжай по нему же. Можно отпустить палец и продолжить с того же места.');
 }
