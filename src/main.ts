@@ -1,11 +1,12 @@
 import './style.css';
 import './map.css';
+import './play.css';
 import { journey,QUEST_STORY } from './journey';
 import { renderMap } from './journey-view';
 import { GAMES, GAME_GROUPS, gameById, HERO_NAMES, type AgeMode, type GameInfo, type SceneGameInfo } from './catalog';
 import { ageMode, selectMode, save, persist, complete, nextLevel, finishedCount, isLevelUnlocked } from './save';
 import { tone, say, silence, narrate } from './audio';
-import { GUIDES, ADULT_PROMPT, guideForLevel } from './learning';
+import { ADULT_PROMPT, guideForLevel } from './learning';
 import { clockFace,guideVisual } from './guide-visuals';
 import type { PaintProblem } from './expansion';
 import type { Engine } from './play/engine';
@@ -45,7 +46,31 @@ app.innerHTML=[
   '<section class="world-note"><img loading="lazy" src="'+base+'art/world.webp" alt="Парящие острова Мозгополиса"><div><span class="eyebrow">ДОБРО ПОЖАЛОВАТЬ ДОМОЙ</span><h2>Здесь живёт любопытство</h2><p>На каждом острове тебя ждёт новое открытие.</p></div></section>',
   '<footer class="site-footer"><span>Нейроны · Учимся играя</span><button id="about-open" class="text-button">Для родителей</button></footer>',
   '</div></main>',
-  '<main id="play" class="play hidden"><header class="play-header"><button id="back-home" class="icon-button" aria-label="К выбору игр">'+svg('back')+'</button><div class="play-heading"><span id="hero-name" class="eyebrow"></span><h1 id="play-title"></h1></div><button class="icon-button sound-toggle" aria-label="Выключить звук">'+svg('sound')+'</button></header><div class="round-heading"><button id="round-count" class="round-select" aria-label="Выбрать уровень"></button><div id="round-dots"></div><button id="read-aloud" class="read-aloud" aria-label="Послушать подсказку или текущее задание">'+svg('sound')+'<span>Послушать</span></button></div><p id="stage-caption" class="stage-caption"></p><p id="instruction" class="instruction"></p><div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div><div id="feedback" class="feedback" role="status" aria-live="polite"></div><footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">'+svg('help')+'Как играть</button><button id="hint" class="tool-button">'+svg('bulb')+'Подсказка</button><button id="restart" class="tool-button">'+svg('reset')+'Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="map-reward" class="hidden"></button><button id="next-round" class="primary">Дальше</button></div></main>',
+  `<main id="play" class="play hidden">
+    <header class="play-header">
+      <button id="back-home" class="icon-button" aria-label="К выбору игр">${svg('back')}</button>
+      <button id="round-count" aria-label="Выбрать уровень">
+        <img src="${base}art/star.webp" alt="">
+        <span><span id="round-label"></span><span id="round-dots" aria-hidden="true"></span></span>
+        ${svg('back')}
+      </button>
+      <button class="icon-button sound-toggle" aria-label="Выключить звук">${svg('sound')}</button>
+    </header>
+    <h1 id="play-title"></h1>
+    <div class="task">
+      <p id="instruction"></p>
+      <button id="read-aloud" aria-label="Послушать подсказку или текущее задание">${svg('sound')}</button>
+    </div>
+    <div id="stage" class="stage" role="application" aria-label="Игровое поле"><div id="loading" class="loading hidden"><span class="spinner"></span>Открываем приключение…</div></div>
+    <div class="coach">
+      <div class="portrait"><img id="coach-hero" alt=""></div>
+      <div class="speech">
+        <div id="feedback" role="status" aria-live="polite"></div>
+        <p id="stage-caption"></p>
+      </div>
+    </div>
+    <footer id="play-tools" class="play-tools"><button id="how-to" class="tool-button">${svg('help')}Как играть</button><button id="hint" class="tool-button">${svg('bulb')}Подсказка</button><button id="restart" class="tool-button">${svg('reset')}Ещё раз</button></footer><div id="completion" class="completion hidden"><button id="replay-round" class="secondary">Ещё раз</button><button id="map-reward" class="hidden"></button><button id="next-round" class="primary">Дальше</button></div>
+  </main>`,
   '<div id="rotate-notice" class="rotate-notice"><div><span class="rotate-symbol">↻</span><h2>Поверни экран</h2><p>Приключения удобнее проходить вертикально.<br>Мы подождём тебя здесь.</p><button id="rotate-home" class="secondary">К приключениям</button></div></div>',
   '<div id="modal" class="modal hidden"><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"></section></div>',
   '<div id="update-notice" class="update-notice hidden">Готово обновление игр.<button id="update-button">Обновить</button></div>'
@@ -187,6 +212,23 @@ async function ensureEngine(){
   if(import.meta.env.DEV)(window as unknown as {__neurons:unknown}).__neurons={inspect:()=>engine?.inspect()};
   return engine;
 }
+// The portrait gives a short, actionable first step until the game responds.
+const firstMove:Record<SceneGameInfo['id'],string>={
+  alarms:'Выбери часы внизу.',
+  anagrams:'Начни с первой буквы.',
+  ciphers:'Коснись пары в таблице.',
+  'color-sort':'Выбери пробирку с краской.',
+  'hidden-objects':'Посмотри, что нужно найти в комнате.',
+  'math-coloring':'С какой детали начнём?',
+  'maze-codes':'Начни с белой точки.',
+  'maze-sort':'Сначала подойди к винту или гвоздю.',
+  proofreading:'Сравни буквы по порядку.',
+  rearrangement:'Рассмотри полку слева направо.',
+  'riddle-wheel':'Нажми на колесо!',
+  schulte:'Какое число вверху?',
+  shadows:'Сравни края тени и предмета.',
+  tangles:'Начни с белой точки слева.',
+};
 async function start(info:GameInfo,n:number){
   if(info.standalone){silence();location.href=base+info.standalone;return;}
   if(!isLevelUnlocked(info.id,n))n=nextLevel(info.id);
@@ -196,11 +238,15 @@ async function start(info:GameInfo,n:number){
   el('completion').classList.add('hidden');el('play-tools').classList.remove('hidden');
   el('home').classList.add('hidden');el('play').classList.remove('hidden');
   el('play').style.setProperty('--accent',info.accent);
-  el('hero-name').textContent='В ГОСТЯХ У '+({Vinch:'ВИНЧА',Newt:'НЬЮТА',Jays:'ДЖЕЙС',Aris:'АРИСА',Ren:'РЭНА'}[info.hero]);
+  el('play').classList.remove('won');
+  el('play').dataset.scene=info.id;
+  el('play').querySelector('.celebration')?.remove();
+  const hero=el('coach-hero') as HTMLImageElement;
+  hero.src=base+'art/'+info.hero+'.webp';hero.alt=HERO_NAMES[info.hero];hero.dataset.hero=info.hero;
   el('back-home').setAttribute('aria-label',fromMap?'На карту':'К выбору игр');
   el('play-title').textContent=info.title;
-  el('round-count').textContent='Уровень '+(n+1)+' из '+info.levels;
-  el('stage-caption').textContent=ageMode==='together'?'Играем вместе':GUIDES[info.id].stages[n];
+  el('round-label').textContent='Уровень '+(n+1)+' из '+info.levels;
+  el('stage-caption').textContent=firstMove[info.id];
   el('round-dots').innerHTML=Array.from({length:info.levels},(_,i)=>'<span class="'+(i===n?'active':save.completed[info.id]?.includes(i)?'done':'')+'"></span>').join('');
   el('instruction').textContent=info.action;
   el('feedback').textContent='';el('feedback').dataset.kind='info';
@@ -235,7 +281,7 @@ function result(info:SceneGameInfo,n:number,firstSpark:boolean){
   const last=n+1>=info.levels;
   const dot=el('round-dots').children[n];
   dot.className='done earned';
-  el('stage-caption').textContent=finishedCount(info.id)===info.levels?'Все уровни пройдены!':'Уровень '+(n+1)+' пройден!';
+  let heading=finishedCount(info.id)===info.levels?'Все уровни пройдены!':'Уровень '+(n+1)+' пройден!';
   el('play-tools').classList.add('hidden');el('completion').classList.remove('hidden');
   const reward=el('map-reward');
   reward.classList.toggle('hidden',last||!firstSpark);
@@ -243,12 +289,26 @@ function result(info:SceneGameInfo,n:number,firstSpark:boolean){
   if(firstSpark){
     const state=journey(finishedCount);
     const island=state.islands.find(item=>item.games.includes(info.id))!;
-    el('stage-caption').textContent=state.done?'Все маяки горят!':island.lit?'Маяк зажжён!':island.name+' · искра '+island.earned.length+' из '+island.games.length;
+    heading=state.done?'Все маяки горят!':island.lit?'Маяк зажжён!':island.name+' · искра '+island.earned.length+' из '+island.games.length;
     reward.innerHTML='<img src="'+base+'art/star.webp" alt="">На карту';
     reward.onclick=()=>{fromMap=true;location.hash='';};
   }
   el('next-round').innerHTML=(last?'К приключениям':'Дальше')+svg('arrow');
   el('next-round').onclick=()=>{if(last)location.hash='';else void start(info,n+1);};
+  el('play').classList.add('won');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const burst=document.createElement('div');
+    burst.className='celebration';
+    burst.setAttribute('aria-hidden','true');
+    for(let i=0;i<18;i++){
+      const glint=document.createElement('i');
+      glint.style.cssText='--origin:'+(i%2?96:1)+'%;--x:'+(i%2?-1:1)*((i*13)%72+15)+'px;--y:'+((i*23)%36+8)+'vh;--delay:'+(i%5)*55+'ms';
+      burst.append(glint);
+    }
+    burst.addEventListener('animationend',event=>{if(event.target===burst)burst.remove();});
+    el('play').append(burst);
+  }
+  el('instruction').textContent=heading;
   el('replay-round').onclick=()=>void start(info,n);
 }
 el('game-grid').onclick=(event)=>{const button=(event.target as HTMLElement).closest<HTMLElement>('[data-game]');if(button){tone();fromMap=false;intro(catalogGame(button.dataset.game!)!);}};

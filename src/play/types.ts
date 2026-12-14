@@ -14,6 +14,7 @@ export interface Hooks {
 export interface PlayContext {
   scene:Phaser.Scene;
   root:Phaser.GameObjects.Container;
+  effects:Phaser.GameObjects.Container;
   width:number; height:number; level:number; mode:AgeMode; info:SceneGameInfo;
   controls:Control[];
   clear():void;

@@ -116,10 +116,6 @@
 .lighthouse img:nth-child(6){top:0;left:43%;animation-delay:-.6s}
 #map-reward{font:600 14px Rubik,sans-serif;-webkit-text-stroke:0;gap:3px;padding:0 14px 0 6px;min-height:44px}
 #map-reward img{width:30px}
-.completion.has-spark{gap:8px}
-.completion.has-spark .primary,.completion.has-spark .secondary{padding:5px 9px;min-height:44px;font-size:13px}
-.completion.has-spark .primary{background:#e1f3fc;color:#345980;box-shadow:none;gap:3px}
-.completion.has-spark .primary svg{display:none}
 @media(max-width:600px){
   .sky-bar .age-switch strong{font-size:14px}
   .sky-bar .age-switch span{font-size:10px}
@@ -139,7 +135,6 @@
   .journey-title{padding:6px 0}
   .dialog[data-kind=island]{padding:16px}
   .quest-choices button{padding:4px 7px;font-size:14px}
-  .completion.has-spark .primary,.completion.has-spark .secondary{padding:5px;font-size:12px}
 }
 @media(min-width:850px) and (min-aspect-ratio:6/5){
   .journey{width:min(96%,1180px);grid-template-areas:'heading heading' 'chart panel';grid-template-rows:auto 1fr;grid-template-columns:62% 38%;padding-bottom:10px}

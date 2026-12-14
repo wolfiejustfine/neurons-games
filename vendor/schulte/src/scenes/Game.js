@@ -320,6 +320,15 @@ export default class Game extends Phaser.Scene {
   finish() {
     this.running = false;
     this.finished = true;
+    // A short wave over the completed table before the usual star award.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.cells.forEach(({x, y}, index) => {
+        const glow = this.add.circle(x, y, 14, 0xffe682, 0.85).setDepth(190);
+        this.tweens.add({ targets: glow, delay: 210 * index / this.cells.length,
+          scale: 2.8, alpha: 0, duration: 300, ease: 'Sine.Out',
+          onComplete: () => glow.destroy() });
+      });
+    }
     const time = this.elapsed / 1000;
     const stars = calcStars(this.info, this.targets.length, time, this.errors);
     const day = dateKey();

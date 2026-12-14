@@ -1,3 +1,4 @@
+import { fly,sparks,bounce } from '../play/effects';
 import type Phaser from 'phaser';
 import { passwordLesson } from '../password';
 import { neighbors,route } from '../rules';
@@ -49,11 +50,18 @@ const create:RoundFactory=c=>{
       }
     }
     if(!solved)picture(c,'house',end.x,end.y,size*.87);
+    else{
+      g.fillStyle(0xffdf6c,.7).fillCircle(end.x,end.y,size*.47);
+      bounce(c,picture(c,'house',end.x,end.y,size*.9),size*.11);
+    }
     const p=l.point(current());
-    g.fillStyle(0x207c91).fillCircle(p.x,p.y,size*.35);
-    g.fillStyle(0xffffff).fillCircle(p.x,p.y,size*.18);
+    if(!solved){
+      g.fillStyle(0x207c91).fillCircle(p.x,p.y,size*.37);
+      g.lineStyle(3,0xffdf67).strokeCircle(p.x,p.y,size*.39);
+      g.fillStyle(0xffffff).fillCircle(p.x,p.y,size*.21);
+    }
     if(solved)label(c,360,h*.955,'ПАРОЛЬ СОБРАН!',28,{color:'#357b65'});
-    else label(c,360,h*.955,'Буквы  '+part+' / '+word.length,27,{color:'#54728c'});
+    else label(c,360,h*.955,'Буквы  '+part+' / '+word.length,27);
   }
 
   function step(at:number){
@@ -61,6 +69,10 @@ const create:RoundFactory=c=>{
     if(path.at(-2)===at)path.pop();
     else path.push(at);
     if(at===pickups[part]){
+      const gap=Math.min(88,630/word.length,c.height*.127);
+      const pos=layout().point(at);
+      fly(c,pos,{x:360+(part-(word.length-1)/2)*gap,y:c.height*.065},{letter:word[part]});
+      sparks(c,pos,0xffc935,48);
       part++;
       if(at===maze.end){
         solved=true;render();

@@ -1,3 +1,4 @@
+import { bounce,fly } from '../play/effects';
 import { PROP_NAMES } from '../catalog';
 import { SHADOW_ROUNDS,shadowLesson } from '../challenges';
 import { panel,picture,target,label,confetti,button } from '../play/draw';
@@ -22,9 +23,13 @@ const create:RoundFactory=(c)=>{
   }
   function render(){
     c.clear();const w=c.width,h=c.height;
-    label(c,w/2,h*.025,'ПРЕДМЕТ '+(part+1)+' ИЗ '+count,27,{color:'#747d9e'});
-    panel(c,w/2,h*.24,Math.min(580,w-60),h*.34,itemSolved?'#e6f5ee':'#e9eaf8',itemSolved?'#aed6bf':'#dde0f1',35);
-    const size=Math.min(232,h*.30);
+    label(c,w/2,h*.025,'ПРЕДМЕТ '+(part+1)+' ИЗ '+count,27);
+    const screen=c.scene.add.graphics();c.root.add(screen);
+    screen.fillStyle(0x4654a1).fillRoundedRect(60,h*.06,600,h*.35,34)
+      .fillStyle(0x293d7a).fillRoundedRect(60,h*.395,600,16,8);
+    panel(c,w/2,h*.232,562,h*.302,itemSolved?'#fff5c8':'#e9eaf8','#b9ceff',23);
+    for(const x of [70,650])screen.fillStyle(itemSolved?0x6fffbc:0xffdd85).fillCircle(x,h*.24,6);
+    const size=Math.min(232,h*.272);
     const cover=question.cover;
     const reveal=separated||itemSolved;
     const shift=cover?size*(reveal?.53:question.gap/2):0;
@@ -34,18 +39,25 @@ const create:RoundFactory=(c)=>{
       picture(c,cover,360+shift,h*.24+size*(reveal?0:.09),size*.86,!reveal);
     }
     if(itemSolved){
-      label(c,360,h*.52,'Это '+name(question.answer)+'!',36,{color:'#4b8c70'});
+      label(c,360,h*.52,'Это '+name(question.answer)+'!',36,{color:'#105b4f',fontStyle:'bold'});
+      if(solved){
+        const light=c.scene.add.graphics();c.root.add(light);
+        light.fillStyle(0xffef99,.56).fillTriangle(360,h*.78,132,h*.57,588,h*.57);
+        bounce(c,picture(c,'lamp',360,h*.807,Math.min(178,h*.245)),14);
+      }
       if(!solved)button(c,'next-shadow',360,h*.76,400,90,'Следующая тень',next);
       return;
     }
-    const cardW=260,cardH=Math.min(190,h*.245);
+    const sameName=question.options.every(key=>name(key)===name(question.answer));
+    const cardW=288,cardH=Math.min(190,h*.245);
     question.options.forEach((key,i)=>{
       const x=question.options.length===3&&i===2?360:i%2===0?205:515,y=h*(i<2?.55:.825),isAnswer=key===question.answer;
       panel(c,x,y,cardW,cardH,hinted&&isAnswer?'#edf9f2':wrong.includes(key)?'#fff5f1':'#fff',hinted&&isAnswer?'#72bd9a':'#dbe7f1');
-      picture(c,key,x,y-12,Math.min(cardH-32,150));
-      label(c,x,y+cardH/2-21,name(key),26);
+      picture(c,key,x,sameName?y:y-12,Math.min(cardH-(sameName?10:32),180));
+      if(!sameName)label(c,x,y+cardH/2-21,name(key),26);
       target(c,'choice-'+key,x,y,cardW,cardH,()=>{
         if(isAnswer){
+          fly(c,{x,y},{x:center,y:h*.24},{image:question.answer});
           itemSolved=true;solved=part+1===count;render();confetti(c,360,h*.24);
           if(solved)c.hooks.win('Все тени узнаны! Ты внимательно сравнил детали.');
           else c.hooks.feedback('Точно! Рассмотри предмет и нажми «Следующая тень».','good');

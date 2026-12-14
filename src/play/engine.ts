@@ -23,6 +23,7 @@ class PlayScene extends Phaser.Scene {
   constructor(){super('play');}
   init(data:RunData){this.runData=data;}
   preload(){
+    if(!this.textures.exists('spark-star'))this.load.image('spark-star',import.meta.env.BASE_URL+'art/star.webp');
     this.load.setPath(import.meta.env.BASE_URL+'props/');
     for(const key of ALL_PROPS) if(!this.textures.exists(key)) this.load.svg(key,key+'.svg',{width:200,height:200});
     if(this.runData.info.id==='shadows')for(const key of SHADOW_TEXTURES)if(!this.textures.exists(key))this.load.svg(key,key+'.svg',{width:200,height:200});
@@ -41,9 +42,9 @@ class PlayScene extends Phaser.Scene {
     this.input.dragDistanceThreshold=12;
     const root=this.add.container(0,0);
     this.context={
-      scene:this,root,width:this.scale.width,height:this.scale.height,level:data.level,mode:data.mode,info:data.info,
+      scene:this,root,effects:this.add.container(0,0).setDepth(10),width:this.scale.width,height:this.scale.height,level:data.level,mode:data.mode,info:data.info,
       hooks:data.hooks,controls:[],clear:()=>{
-        this.tweens.killAll();
+        this.tweens.killTweensOf(root.list);
         root.removeAll(true);this.context.controls=[];
       },
     };

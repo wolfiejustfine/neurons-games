@@ -1,4 +1,5 @@
-import { panel,label,target,button } from '../play/draw';
+import { sparks,bounce } from '../play/effects';
+import { panel,label,target,button,picture } from '../play/draw';
 import { proofreadingLesson } from '../challenges';
 import type { RoundFactory } from '../play/types';
 function compareWords(sample:string,word:string){
@@ -21,7 +22,11 @@ const create:RoundFactory=(c)=>{
     const stepY=Math.min(together?215:176,(gridBottom-gridTop)/rows);
     const top=(gridTop+gridBottom-(rows-1)*stepY)/2;
     const cardW=cols===2?245:214,cardH=Math.min(together?174:142,stepY-12);
-    if(!together){
+    if(solved){
+      panel(c,360,h*.132,544,h*.207,'#e1fff4','#21a57b',28);
+      bounce(c,picture(c,'sign',146,h*.132,Math.min(h*.17,102)));
+      label(c,402,h*.132,sample+' ✓',Math.min(45,590/sample.length),{fontStyle:'bold',color:'#006451'});
+    }else if(!together){
       button(c,'tool-good',188,h*.105,280,88,'Подчеркнуть',()=>{tool=true;render();},tool);
       button(c,'tool-bad',532,h*.105,280,88,'Зачеркнуть',()=>{tool=false;render();},!tool);
     }
@@ -34,10 +39,14 @@ const create:RoundFactory=(c)=>{
         label(c,cx,y,ch,size,{fontStyle:'bold',color:'#485772'});
       });
     }
-    if(comparison){
+    if(!solved&&comparison){
       label(c,360,h*(together?.07:.175),'ОБРАЗЕЦ',20,{color:'#586b84'});
       markedWord(sample,360,h*(together?.15:.23),540,together?44:33);
-    }else label(c,360,h*(together?.13:.205),'Образец: '+sample,together?44:33,{color:'#596f90',fontStyle:'bold'});
+    }else if(!solved){
+      const y=h*(together?.13:.214);
+      if(together)panel(c,360,y,560,h*.185,'#fff5cd','#ffb43d',28);
+      label(c,360,y,'Образец: '+sample,together?44:33,{color:'#17396a',fontStyle:'bold'});
+    }
     words.forEach((word,i)=>{
       const x=cols===2?220+(i%2)*280:129+(i%3)*231,y=top+Math.floor(i/cols)*stepY;
       panel(c,x,y,cardW,cardH,marks[i]===null?'#fff':'#f1f8f5',highlight===i?c.info.accent:'#e0e9f0',22);
@@ -64,11 +73,11 @@ const create:RoundFactory=(c)=>{
         }
         marks[i]=correct;highlight=-1;compared=-1;
         solved=marks.filter(v=>v!==null).length===needed;
-        render();
-        if(solved)c.hooks.win();else c.hooks.feedback('Так и есть!','good');
+        render();sparks(c,{x,y},correct?0x0fb475:0xef864e,55);
+        if(solved)c.hooks.win('Все знаки проверены!');else c.hooks.feedback('Так и есть!','good');
       });
     });
-    label(c,360,h*.94,(together?'Найдено: ':'Проверено: ')+marks.filter((v)=>v!==null).length+' из '+needed,27,{color:'#8a91a5'});
+    label(c,360,h*.94,(together?'Найдено: ':'Проверено: ')+marks.filter((v)=>v!==null).length+' из '+needed,27);
   }
   c.hooks.instruction(together?'Найди все надписи как на образце: '+sample+'.':'Образец: '+sample+'. Выбери кнопку и коснись надписи — линия появится сама.');
   return {render,hasProgress:()=>marks.some(v=>v!==null),hint(){compared=-1;highlight=marks.findIndex((v,i)=>v===null&&(!together||words[i]===sample));if(highlight>=0){tool=words[highlight]===sample;render();c.hooks.feedback(together?'Коснись выделенной надписи. Она совпадает с образцом.':'Сравни выделенную надпись с образцом: '+sample.split('').join(' · ')+'. Инструмент уже выбран.');}},inspect:()=>({sample,words,marks,tool,together,solved})};
