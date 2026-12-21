@@ -1,0 +1,59 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Нейроны · Студия озвучки</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(940px,94%);font:16px/1.5 "Segoe UI",sans-serif;background:#f1f7ff;color:#203254}header{margin:24px 0 15px}h1{font-size:clamp(24px,5vw,36px);margin:0;letter-spacing:-.03em}p{margin:6px 0}nav{background:#f1f7ff;position:sticky;top:0;padding:10px 0;border-bottom:1px solid #c9d8f0}section,footer,aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap}select,input,button{font:inherit;border:1px solid #b1c6e4;border-radius:10px;color:#213a62;background:white;padding:9px 12px;max-width:100%}input[type=search]{flex:1;min-width:135px}label,button,select{cursor:pointer}button{font-weight:600;font-size:15px}button:hover{background:#eef6ff}button:first-child{background:#165abf;color:white;border-color:#165abf}button:first-child:hover{background:#194e9b}aside{font-size:14px;justify-content:space-between;margin-top:8px}article{padding:18px 22px;background:white;border-radius:18px;box-shadow:0 3px 8px #1834700d;margin:13px 0;border-left:5px solid #629df0}article.done{border-color:#16a586;background:#f5fffb}article p{font-size:20px;margin:12px 0 16px;line-height:1.45}small{font-size:14px;color:#45608b;font-weight:600}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#077860}footer label{margin-left:auto}code{font:15px Consolas,monospace;overflow-wrap:anywhere}details{margin:10px 0;font-size:14px;color:#496080}summary{cursor:pointer}progress{accent-color:#03867f;width:120px}#msg{color:#00654e} @media(max-width:600px){nav{position:static}article{padding:14px}footer label{margin-left:0}select{width:100%}article p{font-size:18px}}
+</style>
+<header><h1>Нейроны · Озвучка</h1>
+<p>Алан читает правила и ведёт по карте. Ньют, Джейс, Арис, Рэн и Винч рассказывают истории и помогают детям.</p>
+<details><summary>Как проверить озвучку</summary>Послушай образцы или выбери пакет. Проверь ударения, паузы и произношение букв. В поиске можно указать имя героя, слово или имя файла. В текстах для записи числа и значки написаны словами. Отметки сохраняются в этом браузере.</details></header>
+<nav><section><select id="batch" aria-label="Пакет"><option value="0">Шесть голосов</option><option value="1">1 · Основной пакет</option><option value="2">2 · Подсказки и примеры</option><option value="3">3 · Дополнительно</option><option value="all">Все реплики</option></select>
+<select id="game" aria-label="Игра"><option value="">Все игры и карта</option></select>
+<input type="search" id="query" placeholder="Герой, текст или файл" aria-label="Поиск"></section>
+<aside><label><input id="todo" type="checkbox"> Только непроверенные</label><span id="msg" role="status"></span><span id="total"></span><progress id="progress"></progress></aside></nav>
+<main></main>
+<script>
+const data=/*DATA*/;
+const $=s=>document.querySelector(s),batch=$('#batch'),game=$('#game'),q=$('#query'),todo=$('#todo'),main=$('main'),msg=$('#msg');
+const speaker={Alan:'Алан',n_jays:'Джейс',n_aris:'Арис',n_ren:'Рэн',n_vinch:'Винч',n_newt:'Ньют'};
+main.addEventListener('play',event=>{
+ for(const audio of main.querySelectorAll('audio'))if(audio!==event.target)audio.pause();
+},true);
+const completed=new Set();
+for(const item of data)try{if(localStorage.getItem('neurons-review-'+item.file)===item.original)completed.add(item.file)}catch{}
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function byBatch(r){return batch.value==='all'||(batch.value==='0'?r.sample:r.p===+batch.value)}
+function games(){
+ const current=game.value;game.length=1;
+ for(const g of new Set(data.filter(byBatch).map(r=>r.game)))game.add(new Option(g,g));
+ game.value=current;if(game.selectedIndex<0)game.selectedIndex=0;
+}
+function render(){
+ const list=data.filter(r=>byBatch(r)&&(!game.value||r.game===game.value)&&[r.text,r.file,r.original,r.kind,speaker[r.voice]].join(' ').toLowerCase().includes(q.value.toLowerCase().trim()));
+ const count=list.filter(r=>completed.has(r.file)).length;
+ $('#total').textContent='Проверено '+count+' из '+list.length;
+ $('#progress').max=list.length||1;$('#progress').value=count;
+ main.innerHTML=list.map((r,i)=>{
+ const done=completed.has(r.file);
+ if(done&&todo.checked)return '';
+ return '<article data-i="'+data.indexOf(r)+'" class="'+(done?'done':'')+'"><small>'+(i+1)+' · '+esc(speaker[r.voice]??r.voice)+' · '+esc(r.game)+' / '+esc(r.kind)+(r.sample?' · Проба':'')+'</small><p>'+esc(r.text)+'</p>'+
+ (r.ready?'<audio aria-label="Послушать '+r.file+'" controls preload="none" style="max-width:100%" src="../../public/audio/voice/'+r.file+'"></audio>':'<small>Ожидает записи</small>')+
+ (r.original===r.text?'':'<details><summary>Как написано в игре</summary>'+esc(r.original)+'</details>')+
+ '<footer><button data-copy="text">Копировать текст</button><button data-copy="file">Имя файла</button><code>'+r.file+'</code><label><input type="checkbox" '+(done?'checked':'')+'> Проверено</label></footer></article>';
+ }).join('')||(list.length?'<p>Все выбранные реплики отмечены. Можно перейти к следующему пакету.</p>':'<p>Нет совпадений.</p>');
+}
+batch.onchange=()=>{games();render()};game.onchange=todo.onchange=q.oninput=render;
+main.onchange=e=>{
+ if(!e.target.matches('input'))return;
+ const r=data[e.target.closest('article').dataset.i];
+ if(e.target.checked)completed.add(r.file);else completed.delete(r.file);
+ try{localStorage.setItem('neurons-review-'+r.file,e.target.checked?r.original:'')}catch{msg.textContent='Отметки сохраняются только до закрытия страницы'}
+ render()
+};
+main.onclick=async e=>{
+ const key=e.target.dataset.copy;if(!key)return;
+ const r=data[e.target.closest('article').dataset.i];
+ try{await navigator.clipboard.writeText(r[key]);msg.textContent=key==='file'?'Имя скопировано':'Текст скопирован'}
+ catch{const selection=getSelection();selection.selectAllChildren(e.target.closest('article').querySelector(key==='file'?'code':'p'));msg.textContent='Выделено для копирования'}
+};
+games();render();
+</script></html>

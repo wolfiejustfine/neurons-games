@@ -22,7 +22,7 @@ const create:RoundFactory=c=>{
         if(!targets.includes(key)){c.hooks.feedback('Этого предмета нет среди картинок внизу. Сравни картинки.','try');return;}
         fly(c,{x,y},{x:360+100*(targets.indexOf(key)-(targets.length-1)/2),y:h*.90},{image:key});
         found.add(key);highlighted=null;
-        if(found.size===targets.length){solved=true;render();c.hooks.win('Все забытые вещи найдены. Спасибо за помощь Ньюту!');}
+        if(found.size===targets.length){solved=true;render();c.hooks.win('Все забытые вещи найдены. Спасибо за помощь!');}
         else{render();c.hooks.feedback('Нашли: '+PROP_NAMES[key]+'! Осталось '+(targets.length-found.size)+'.','good');}
       });
     });

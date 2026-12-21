@@ -222,6 +222,18 @@ test('voice handoff contains unique portable filenames and covers every current 
   for(const riddle of RIDDLES)assert.ok(texts.has(riddle.text));
 });
 
+test('the mobile voice pack contains a playable file for every script entry',()=>{
+  const {lines,voices}=JSON.parse(readFileSync(new URL('../assets/voice/script.json',import.meta.url),'utf8'));
+  const index=JSON.parse(readFileSync(new URL('../src/voice-recordings.json',import.meta.url),'utf8'));
+  assert.equal(Object.keys(index).length,lines.length);
+  for(const {text,filename,voice} of lines){
+    assert.ok(voices.includes(voice),filename);
+    assert.equal(recordingForText(text,index),filename);
+    const file=readFileSync(new URL('../public/audio/voice/'+filename,import.meta.url));
+    assert.ok(file.length>1024 && (file.toString('ascii',0,3)==='ID3'||file[0]===0xff),filename);
+  }
+});
+
 test('both age routes cover all fourteen games and junior instructions match the playable round',()=>{
   const plans=JSON.parse(readFileSync(new URL('../assets/voice/script.json',import.meta.url),'utf8'));
   const spoken=new Set(plans.lines.map((line:{text:string})=>line.text));

@@ -53,6 +53,6 @@ const create:RoundFactory=(c)=>{
     });
   }
   c.hooks.instruction(c.mode==='together'?'Положи каждую букву на такую же букву в клеточке.':'Собери слово: переставь буквы под картинкой.');
-  return {render,hasProgress:()=>slots.some(s=>s!==null),hint(){const i=slots.findIndex((s)=>s===null);if(i>=0){if(c.mode==='solo'&&i===0&&hintStep++===0){c.hooks.listen(pictureHint(word));return;}hinted=i;selected=null;render();c.hooks.feedback('Выбери внизу букву «'+word[i]+'», затем коснись выделенной клеточки.');}},inspect:()=>({word,letters,slots,solved})};
+  return {render,hasProgress:()=>slots.some(s=>s!==null),hint(){const i=slots.findIndex((s)=>s===null);if(i>=0){if(c.mode==='solo'&&i===0&&hintStep++===0){c.hooks.feedback(pictureHint(word));return;}hinted=i;selected=null;render();c.hooks.feedback('Выбери внизу букву «'+word[i]+'», затем коснись выделенной клеточки.');}},inspect:()=>({word,letters,slots,solved})};
 };
 export default create;

@@ -266,8 +266,10 @@ async function start(info:GameInfo,n:number){
       },
       win(message){
         if(token!==runToken||won)return;
-        won=true;complete(info.id,n);silence();tone('win');
-        el('feedback').textContent=message??'Получилось! Можно рассмотреть решение и идти дальше.';el('feedback').dataset.kind='good';
+        won=true;complete(info.id,n);tone('win');
+        const praise=message??'Получилось! Можно рассмотреть решение и идти дальше.';
+        el('feedback').textContent=praise;el('feedback').dataset.kind='good';
+        say(praise);
         result(info,n,firstSpark);
       },
     });
@@ -328,6 +330,8 @@ el('rotate-home').onclick=()=>{location.hash='';};
 function hint(){
   if(won||!current)return;tone();
   engine?.hint();
+  const clue=el('feedback').textContent;
+  if(clue)say(clue);
 }
 el('hint').onclick=hint;
 el('how-to').onclick=()=>{
